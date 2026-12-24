@@ -157,7 +157,15 @@ const onSubmit = async (data) => {
         >
           {isSubmitting ? "Creating account..." : "Create Account"}
         </button>
+
+         <p className="mt-7 text-sm text-center text-gray-500">
+                    Already have an account?{" "}
+                    <a href="/login" className="ml-1 text-primary hover:underline">
+                        Login
+                    </a>
+                </p>
       </form>
+      
     </div>
   )
 }
