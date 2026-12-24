@@ -20,3 +20,7 @@ import config from "../config/config";
 export const login = async (data) => {
   return await axios.post(`${config.apiUrl}/api/auth/login`, data);
 };
+
+export const register = async (data) => {
+  return await axios.post(`${config.apiUrl}/api/auth/register`, data);
+}
