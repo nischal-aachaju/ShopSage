@@ -1,5 +1,5 @@
 export const config = {
-  apiUrl: import.meta.env.VITE_API_URL || "https://shopsage-engine.onrender.com",
+  apiUrl: import.meta.env.VITE_API_URL ,
 };
 
 export default config;
