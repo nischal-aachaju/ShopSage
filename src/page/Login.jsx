@@ -1,48 +1,39 @@
 
+import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { login } from "../api/auth"
+import { useNavigate } from "react-router-dom";
+import { DASHBOARD_ROUTE } from "../constants/routes";
 
+const inputClass =
+    "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
 
 export default function Login() {
+    const navigate = useNavigate();
+    const [error, setError] = useState("")
     const {
         register,
         handleSubmit,
-        formState: { errors },
+        formState: { errors, isSubmitting },
     } = useForm({
         defaultValues: { email: "", password: "" },
     })
 
+    const onSubmit = async (data) => {
+        setError("")
+        try {
+            const response = await login({ email: data.email.trim(), password: data.password })
+            const token = response.data.token;
+            localStorage.setItem("token", token)
+             navigate(DASHBOARD_ROUTE, { replace: true });
 
-    const onSubmit = (data) => console.log(data)
 
+        } catch (err) {
+            setError(err.message || "Login failed")
+        }
+    }
 
     return (
-        // <div className=" bg- w-full h-screen flex  justify-center items-center" >
-
-        //     <form className=" w-100 h-120 bg-ternary  rounded-2xl " onSubmit={handleSubmit(onSubmit)}>
-        //         <span>Welcome back</span>
-        //         <p>Please enter your details to sign in.</p>
-        //         <label htmlFor="email">Email</label>
-        //         <input
-        //             id="email"
-        //             type="email"
-        //             aria-invalid={errors.email ? "true" : "false"}
-        //             {...register("email", { required: "Email is required" })}
-        //         />
-
-        //          <label htmlFor="password">Email</label>
-        //         <input
-        //             id="password"
-        //             type="password"
-        //             aria-invalid={errors.password ? "true" : "false"}
-        //             {...register("password", { required: "Password is required" })}
-        //         />
-        //         {errors.email && <p role="alert">{errors.email.message}</p>}
-        //         {errors.password && <p role="alert">{errors.password.message}</p>}
-
-
-        //         <button type="submit">Submit</button>
-        //     </form>
-        // </div>
         <div className="w-full min-h-screen flex justify-center items-center bg-[#f8faf7] px-4">
             <form
                 className="w-full max-w-100 bg-ternary rounded-lg border border-gray-200 shadow-sm px-7 py-8 flex flex-col"
@@ -56,6 +47,12 @@ export default function Login() {
                     Please enter your details to sign in.
                 </p>
 
+                {error && (
+                    <p role="alert" className="mb-4 text-sm text-center text-red-600">
+                        {error}
+                    </p>
+                )}
+
                 <label htmlFor="email" className="mb-1.5 text-sm text-gray-800">
                     Email
                 </label>
@@ -63,9 +60,15 @@ export default function Login() {
                     id="email"
                     type="email"
                     placeholder="you@example.com"
-                    className="w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    className={inputClass}
                     aria-invalid={errors.email ? "true" : "false"}
-                    {...register("email", { required: "Email is required" })}
+                    {...register("email", {
+                        required: "Email is required",
+                        pattern: {
+                            value: /^\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*$/,
+                            message: "Enter a valid email",
+                        },
+                    })}
                 />
                 {errors.email && (
                     <p role="alert" className="mt-1 text-xs text-red-600">
@@ -85,7 +88,7 @@ export default function Login() {
                     id="password"
                     type="password"
                     placeholder="••••••••"
-                    className="w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    className={inputClass}
                     aria-invalid={errors.password ? "true" : "false"}
                     {...register("password", { required: "Password is required" })}
                 />
@@ -97,9 +100,10 @@ export default function Login() {
 
                 <button
                     type="submit"
-                    className="mt-6 w-full rounded bg-primary py-3 text-sm font-medium text-white cursor-pointer hover:opacity-90"
+                    disabled={isSubmitting}
+                    className="mt-6 w-full rounded bg-primary py-3 text-sm font-medium text-white cursor-pointer hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                    Sign In
+                    {isSubmitting ? "Signing in..." : "Sign In"}
                 </button>
 
                 <p className="mt-7 text-sm text-center text-gray-500">
