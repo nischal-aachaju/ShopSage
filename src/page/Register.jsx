@@ -15,7 +15,7 @@ const [error, setError] = useState("");
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      name: "",
+      name: "", 
       email: "",
       address: { city: "", province: "" },
       phone: "",
