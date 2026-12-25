@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { register as registerUser } from "../api/auth";
+import { toast } from "react-toastify";
 const inputClass =
   "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
 
@@ -32,9 +33,10 @@ const onSubmit = async (data) => {
     await registerUser(data);
 
     navigate("/login", { replace: true });
+    toast.success('Registration successful!')
 
-  } catch (err) {
-    setError(err.response?.data?.message || err.message || "Registration failed");
+  } catch (error) {
+    toast.error(error.response?.data?.message || 'Registration failed')
   }
 };
 

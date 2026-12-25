@@ -4,6 +4,7 @@ import Button from "../components/UI/Button"
 import { resetPassword } from "../api/auth";
 import { useState } from "react";
 import { LOGIN_ROUTE } from "../constants/routes";
+import { toast } from "react-toastify";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -34,19 +35,24 @@ export default function ResetPassword() {
     const [userId, token] = reset_data()
     console.log(userId, token);
 
-    const response = await resetPassword({
-      "password": `${data.password}`,
-      "userId": `${userId}`,
-      "token": `${token}`
-    })
-    setMessage(response.data.message)
-    setTimeout(() => {
-      navigate(LOGIN_ROUTE, { replace: true })
+    try {
+      const response = await resetPassword({
+        "password": `${data.password}`,
+        "userId": `${userId}`,
+        "token": `${token}`
+      })
+      setMessage(response.data.message)
+      toast.success('Password reset successfully!')
+      setTimeout(() => {
+        navigate(LOGIN_ROUTE, { replace: true })
+        localStorage.removeItem("resetToken");
+      }, 500);
+    }
+    catch (error) {
+      toast.error(error.response?.data?.message || 'Password reset failed')
       localStorage.removeItem("resetToken");
-    }, 500);
+    }
   }
-
-
 
 
   return (

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form"
 import { login } from "../api/auth"
 import { useNavigate } from "react-router-dom";
 import { DASHBOARD_ROUTE } from "../constants/routes";
+import { toast } from 'react-toastify'
 
 const inputClass =
     "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -26,10 +27,12 @@ export default function Login() {
             const token = response.data.token;
             localStorage.setItem("token", token)
              navigate(DASHBOARD_ROUTE, { replace: true });
+            toast.success('Logged in successfully!')
 
 
-        } catch (err) {
-            setError(err.message || "Login failed")
+        } catch (error) {
+  
+            toast.error(error.response?.data?.message || 'Login failed')
         }
     }
 
@@ -98,13 +101,14 @@ export default function Login() {
                     </p>
                 )}
 
-                <button
+                <button 
                     type="submit"
                     disabled={isSubmitting}
                     className="mt-6 w-full rounded bg-primary py-3 text-sm font-medium text-white cursor-pointer hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     {isSubmitting ? "Signing in..." : "Sign In"}
                 </button>
+                
 
                 <p className="mt-7 text-sm text-center text-gray-500">
                     Don't have an account?{" "}
@@ -113,6 +117,7 @@ export default function Login() {
                     </a>
                 </p>
             </form>
+          
         </div>
     )
 }
