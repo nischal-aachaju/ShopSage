@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { forgotPassword } from "../api/auth"
+import { RESET_PASSWORD_ROUTE } from "../constants/routes"
 
 const inputClass =
     "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -9,7 +10,7 @@ const inputClass =
 export default function ForgotPassword() {
     const [message, setMessage] = useState("")
     const [error, setError] = useState("")
-
+    const navigate=useNavigate();
     const {
         register,
         handleSubmit,
@@ -26,12 +27,17 @@ export default function ForgotPassword() {
        const response= await forgotPassword({ email: email.trim() })
        localStorage.setItem("resetToken", JSON.stringify(response.data))
         setMessage("If an account exists for this email, you’ll receive a password reset link.")
+        setTimeout(()=>{
+            navigate(RESET_PASSWORD_ROUTE,{replace:true})
+        },1000);
+        
     } catch (err) {
         setError(
             err.response?.data?.message ||
             err.message ||
             "Could not send the reset link."
         )
+        localStorage.removeItem("resetToken");
     }
 }
 

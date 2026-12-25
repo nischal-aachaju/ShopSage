@@ -1,17 +1,53 @@
 import { useForm } from "react-hook-form"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import Button from "../components/UI/Button"
+import { resetPassword } from "../api/auth";
+import { useState } from "react";
+import { LOGIN_ROUTE } from "../constants/routes";
 
 export default function ResetPassword() {
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("")
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: { email: "" },
+    defaultValues: { password: "" },
   })
 
-  const onSubmit = (data) => console.log(data)
+  const reset_data = () => {
+    const stored = JSON.parse(localStorage.getItem("resetToken"))
+
+    if (stored?.link) {
+      const { searchParams } = new URL(stored.link)
+      const userId = searchParams.get("userId")
+      const token = searchParams.get("token")
+      return [userId, token]
+    }
+    return [];
+
+  }
+
+  const onSubmit = async (data) => {
+
+    const [userId, token] = reset_data()
+    console.log(userId, token);
+
+    const response = await resetPassword({
+      "password": `${data.password}`,
+      "userId": `${userId}`,
+      "token": `${token}`
+    })
+    setMessage(response.data.message)
+    setTimeout(() => {
+      navigate(LOGIN_ROUTE, { replace: true })
+      localStorage.removeItem("resetToken");
+    }, 500);
+  }
+
+
+
 
   return (
     <div className="min-h-screen flex justify-center items-center bg-secondary px-4">
@@ -22,31 +58,34 @@ export default function ResetPassword() {
       >
         <h1 className="text-3xl font-bold text-center">Reset Password</h1>
         <p className="mt-2 mb-6 text-sm text-center text-black/60">
-          Enter your email to regain access to your account.
+          Enter your new password.
         </p>
-
-        <label htmlFor="email" className="mb-1.5 text-sm">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          placeholder="you@example.com"
-          className="w-full rounded-md border border-gray-300 bg-[#f8faf7] px-4 py-3.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-          aria-invalid={errors.email ? "true" : "false"}
-          {...register("email", {
-            required: "Email is required",
-            pattern: {
-              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-              message: "Enter a valid email",
-            },
-          })}
-        />
-        {errors.email && (
-          <p role="alert" className="mt-1 text-xs text-red-600">
-            {errors.email.message}
+        {message && (
+          <p role="alert" className=" text-xs text-green-600">
+            {message}
           </p>
         )}
+        <label htmlFor="email" className="mb-1.5 text-sm">
+          Password
+        </label>
+        <input
+          id="password"
+          type="password"
+          placeholder="******"
+          className="w-full rounded-md border border-gray-300 bg-[#f8faf7] px-4 py-3.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+          aria-invalid={errors.password ? "true" : "false"}
+          {...register("password", {
+            required: "password is required",
+
+          })}
+        />
+        {errors.password && (
+          <p role="alert" className="mt-1 text-xs text-red-600">
+            {errors.password.message}
+
+          </p>
+        )}
+
 
         <Button
           type="submit"
