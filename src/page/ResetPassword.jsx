@@ -5,6 +5,7 @@ import { resetPassword } from "../api/auth";
 import { useState } from "react";
 import { LOGIN_ROUTE } from "../constants/routes";
 import { toast } from "react-toastify";
+import PasswordInput from "../components/UI/PasswordInput";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -74,15 +75,13 @@ export default function ResetPassword() {
         <label htmlFor="email" className="mb-1.5 text-sm">
           Password
         </label>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
           placeholder="******"
           className="w-full rounded-md border border-gray-300 bg-[#f8faf7] px-4 py-3.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           aria-invalid={errors.password ? "true" : "false"}
           {...register("password", {
             required: "password is required",
-
           })}
         />
         {errors.password && (
