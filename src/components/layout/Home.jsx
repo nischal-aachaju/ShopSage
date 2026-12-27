@@ -1,14 +1,13 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
 
-const Home = () => {
+
+
+export default function Home() {
   return (
-    <div>
-      home page <br />
-      <button className=' w-30 h-10 bg-amber-200 rounded-2xl '><Link to={"/login"}>Login</Link></button>
-      <button className=' w-30 h-10 bg-amber-200 rounded-2xl '><Link to={"/register"}>Register</Link></button>
-    </div>
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <h1 className="text-3xl font-bold">Welcome to ShopSage</h1>
+      <p className="mt-2 text-gray-600">
+        Homepage content 
+      </p>
+    </section>
   )
 }
-
-export default Home

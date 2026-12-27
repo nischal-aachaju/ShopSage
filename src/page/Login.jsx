@@ -2,7 +2,7 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { login } from "../api/auth"
-import { useNavigate } from "react-router-dom";
+import { useNavigate,Link  } from "react-router-dom";
 import { DASHBOARD_ROUTE } from "../constants/routes";
 import { toast } from 'react-toastify'
 import PasswordInput from "../components/UI/PasswordInput"
@@ -84,9 +84,7 @@ export default function Login() {
                     <label htmlFor="password" className="text-gray-800">
                         Password
                     </label>
-                    <a href="/forgot-password" className="text-primary hover:underline">
-                        Forgot Password?
-                    </a>
+                   <Link to="/forgot-password">Forgot Password?</Link>
                 </div>
                 <PasswordInput
                     id="password"
@@ -112,9 +110,9 @@ export default function Login() {
 
                 <p className="mt-7 text-sm text-center text-gray-500">
                     Don't have an account?{" "}
-                    <a href="/register" className="ml-1 text-primary hover:underline">
+                    <Link to="/register" className="ml-1 text-primary hover:underline">
                         Create an Account
-                    </a>
+                    </Link>
                 </p>
             </form>
 

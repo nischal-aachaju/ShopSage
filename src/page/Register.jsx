@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useForm, get } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { register as registerUser } from "../api/auth";
 import { toast } from "react-toastify";
 import PasswordInput from "../components/UI/PasswordInput";
@@ -204,9 +204,9 @@ export default function Register() {
 
         <p className="mt-7 text-sm text-center text-gray-500">
           Already have an account?{" "}
-          <a href="/login" className="ml-1 text-primary hover:underline">
+        <Link to="/login" className="ml-1 text-primary hover:underline">
             Login
-          </a>
+          </Link>
         </p>
       </form>
 
