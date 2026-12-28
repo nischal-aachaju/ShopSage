@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { getProducts } from "../api/product";
 import Button from "../components/UI/Button";
 import ProductCard from "../components/layout/ProductCard";
@@ -6,6 +7,7 @@ import ProductCard from "../components/layout/ProductCard";
 const PAGE_SIZE = 100;
 
 export default function Products() {
+  const { category } = useParams();
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
@@ -19,7 +21,10 @@ export default function Products() {
       let page;
 
       do {
-        page = await getProducts({ limit: PAGE_SIZE, offset: all.length });
+        page = await getProducts({ limit: PAGE_SIZE, offset: all.length, category });
+        if (!Array.isArray(page)) {
+          throw new Error("The products API returned an unexpected response.");
+        }
         all.push(...page);
       } while (page.length === PAGE_SIZE);
 
@@ -31,11 +36,11 @@ export default function Products() {
   }
 
   loadProducts();
-}, [attempt]);
+}, [attempt, category]);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold">Products</h1>
+      <h1 className="text-3xl font-bold">{category ? `${category} Products` : "Products"}</h1>
 
       {status === "loading" && (
         <p className="mt-8 text-center text-gray-600" role="status">
@@ -55,7 +60,7 @@ export default function Products() {
       )}
 
       {status === "ready" && products.length > 0 && (
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product._id} product={product} />
           ))}

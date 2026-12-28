@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getProductCategory } from '../../api/product';
+import Button from '../UI/Button';
 
 const ProductCategory = () => {
     const [categories, setCategories] = useState([]);
     const [status, setStatus] = useState('loading');
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         const fetchProductCategory = async () => {
@@ -19,7 +22,7 @@ const ProductCategory = () => {
         };
 
         fetchProductCategory();
-    }, []);
+    }, [attempt]);
 
     return (
         <section className="mx-auto max-w-310 px-6 py-16">
@@ -32,10 +35,7 @@ const ProductCategory = () => {
                     <p className="text-center text-red-600">Could not load categories.</p>
                     <Button
                         variant="secondary"
-                        onClick={() => {
-                            setStatus('loading');
-
-                        }}
+                        onClick={() => setAttempt((count) => count + 1)}
                     >
                         Retry
                     </Button>
@@ -52,12 +52,13 @@ const ProductCategory = () => {
                         const name = typeof category === 'string' ? category : category.name;
 
                         return (
-                            <div
+                            <Link
                                 key={name}
-                                className="cursor-pointer flex h-32 items-center justify-center rounded-xl bg-[#f0eeed] p-4 text-center transition hover:bg-black hover:text-white"
+                                to={`/products/category/${encodeURIComponent(name)}`}
+                                className="cursor-pointer flex h-32 items-center justify-center rounded-xl bg-ternary p-4 text-center transition hover:bg-black hover:text-white"
                             >
                                 <h3 className="text-xl font-bold">{name}</h3>
-                            </div>
+                            </Link>
                         );
                     })}
             </div>
