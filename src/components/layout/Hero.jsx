@@ -9,7 +9,7 @@ const STATS = [
 
 export default function Hero() {
   return (
-    <>
+    
       <section className="overflow-hidden bg-secondary">
         <div className="mx-auto grid max-w-310 grid-cols-1 items-center gap-6 px-6 md:grid-cols-2">
           <div className="pt-10 md:py-16">
@@ -50,9 +50,9 @@ export default function Hero() {
             <img src={HeroStar} alt="" className="absolute left-0 top-[45%] w-8 md:w-12" />
           </div>
         </div>
+        <BrandMarquee />
       </section>
 
-      <BrandMarquee />
-    </>
+   
   );
 }

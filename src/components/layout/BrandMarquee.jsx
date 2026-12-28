@@ -2,17 +2,6 @@ import { useEffect, useState } from "react";
 import { getProductsBrands } from "../../api/product";
 
 
-
-function cleanBrands(list) {
-    const unique = new Map();
-    for (const item of list) {
-        const name = String(item).trim();
-        const key = name.toLowerCase();
-        if (name && !unique.has(key)) unique.set(key, name);
-    }
-    return [...unique.values()];
-}
-
 export default function BrandMarquee() {
     const [brands, setBrands] = useState([]);
     const [status, setStatus] = useState("loading");
@@ -24,7 +13,7 @@ export default function BrandMarquee() {
             try {
             
                 const { data } = await getProductsBrands(controller.signal);
-                setBrands(cleanBrands(data));
+                setBrands(data);
                 setStatus("ready");
             } catch (err) {
                 if (controller.signal.aborted) return;
@@ -49,7 +38,7 @@ export default function BrandMarquee() {
     return (
         <div
             aria-label="Our brands"
-            className="group overflow-hidden bg-black py-8 text-white motion-reduce:overflow-x-auto"
+            className=" group overflow-hidden bg-black py-8 text-white motion-reduce:overflow-x-auto"
         >
             <style>{`@keyframes brand-scroll { to { transform: translateX(-50%); } }`}</style>
 
