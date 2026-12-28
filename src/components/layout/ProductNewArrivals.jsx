@@ -15,7 +15,7 @@ export default function NewArrivals() {
 
     async function loadProducts() {
       try {
-        const { data } = await getProducts();
+        const  data  = await getProducts({limit : 4});
         const list = data?.filter((product) => product.stock > 0) || [];
         const newest = [...list]
           .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -40,7 +40,7 @@ export default function NewArrivals() {
         New Arrivals
       </h2>
 
-      {/* {status === "loading" && <>{ProductCardSkeleton()}</>} */}
+      
       {status === "loading" && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => (
         ProductCardSkeleton({ key: i })
       ))}</div>}
@@ -54,7 +54,7 @@ export default function NewArrivals() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {products.map((product) => (
-          <ProductCard key={product._id} product={product} />
+          <ProductCard  key={product._id} product={product} />
         ))}
       </div>
 

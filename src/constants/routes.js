@@ -6,3 +6,5 @@ export const RESET_PASSWORD_ROUTE="/reset-password"
 export const FORGOT_PASSWORD_ROUTE = "/forgot-password"
 export const PRODUCTS_ROUTE = "/products"
 export const CART_ROUTE = "/cart"
+export const PRODUCT_DETAIL_ROUTE = `/products/:id`
+export const PRODUCT_CATEGORY_ROUTE = `/products/category/:category`

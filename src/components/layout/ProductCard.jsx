@@ -1,12 +1,12 @@
+import { Navigate } from "react-router-dom";
+
 export default function ProductCard({ product }) {
     const { name, brand, price, stock, imageUrls } = product;
-
-    // Cloudinary links come as http, which browsers can block on an https site
     const image = imageUrls?.[0]?.replace(/^http:/, "https:");
 
     return (
-        <div className="w-full max-w-[300px]">
-            <div className="aspect-square overflow-hidden rounded-[20px] bg-[#f0eeed]">
+        <div onClick={() => Navigate(`/products/${product._id}`)} className="w-full max-w-75 cursor-pointer">
+            <div className="aspect-square overflow-hidden rounded-[20px] bg-ternary">
                 {image && (
                     <img
                         src={image}

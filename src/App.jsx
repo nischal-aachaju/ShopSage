@@ -28,6 +28,7 @@ const App = () => {
           <Route path={HOME_ROUTE} element={<Home />} />
           <Route path={PRODUCTS_ROUTE} element={<Products />} />
           <Route path={CART_ROUTE} element={<Cart />} />
+          {/* <Route path={} element={<Products />} /> */}
         </Route>
 
         <Route path={REGISTER_ROUTE} element={<Register />} />
