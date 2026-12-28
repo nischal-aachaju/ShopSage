@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { getProducts } from "../api/product";
 import Button from "../components/UI/Button";
 import ProductCard from "../components/layout/ProductCard";
+import ProductCardSkeleton from "../components/UI/ProductCardSkeleton";
 
 const PAGE_SIZE = 100;
 
@@ -42,11 +43,12 @@ export default function Products() {
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <h1 className="text-3xl font-bold">{category ? `${category} Products` : "Products"}</h1>
 
-      {status === "loading" && (
-        <p className="mt-8 text-center text-gray-600" role="status">
-          Loading products...
-        </p>
-      )}
+       
+      {status === "loading" && <div className="pt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">{
+      Array.from({ length: 4 }, (_, i) => (
+        ProductCardSkeleton({ key: i })
+      ))}</div>}
+
 
       {status === "error" && (
         <div className="mt-8 flex flex-col items-center gap-4">

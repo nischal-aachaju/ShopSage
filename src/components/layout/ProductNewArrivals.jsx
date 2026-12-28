@@ -41,7 +41,8 @@ export default function NewArrivals() {
       </h2>
 
       
-      {status === "loading" && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => (
+      {status === "loading" && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{
+      Array.from({ length: 4 }, (_, i) => (
         ProductCardSkeleton({ key: i })
       ))}</div>}
       {status === "error" && <p className="text-center text-red-600">Could not load products.</p>}
