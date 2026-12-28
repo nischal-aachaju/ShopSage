@@ -21,11 +21,11 @@ export default function ProductCard({ product }) {
             </div>
 
 
-            <h3 className="line-clamp-2 text-xl font-bold text-black">{name}</h3>
+            <h3 className="line-clamp-2 text-sm sm:text-lg font-semibold text-black">{name}</h3>
 
 
 
-            <p className="mt-1 text-2xl font-bold text-black">
+            <p className="mt-1 text-xl sm:text-xl font-medium text-black">
                 Rs. {price.toLocaleString("en-IN")}
             </p>
         </div>

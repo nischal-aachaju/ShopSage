@@ -1,10 +1,11 @@
 import { Route, Routes } from 'react-router-dom'
+import { lazy } from 'react'
 import { ToastContainer } from 'react-toastify'
 import CustomerLayout from "./components/layout/CustomerLayout"
 import Dashboard from "./components/layout/Dashboard"
 import Home from "./page/Home"
 import Cart from "./page/Cart"
-import Products from "./page/Products"
+const Products=lazy(() => import("./page/Products"))
 import Login from './page/Login'
 import Register from './page/Register'
 import ForgotPassword from './page/ForgotPassword'

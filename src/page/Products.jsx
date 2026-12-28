@@ -5,6 +5,7 @@ import Button from "../components/UI/Button";
 import ProductCard from "../components/layout/ProductCard";
 import ProductCardSkeleton from "../components/UI/ProductCardSkeleton";
 
+
 const PAGE_SIZE = 100;
 
 export default function Products() {
@@ -12,42 +13,42 @@ export default function Products() {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
-
+  
   useEffect(() => {
-  async function loadProducts() {
-    setStatus("loading");
+    async function loadProducts() {
+      setStatus("loading");
 
-    try {
-      const all = [];
-      let page;
+      try {
+        const all = [];
+        let page;
 
-      do {
-        page = await getProducts({ limit: PAGE_SIZE, offset: all.length, category });
-        if (!Array.isArray(page)) {
-          throw new Error("The products API returned an unexpected response.");
-        }
-        all.push(...page);
-      } while (page.length === PAGE_SIZE);
+        do {
+          page = await getProducts({ limit: PAGE_SIZE, offset: all.length, category });
+          if (!Array.isArray(page)) {
+            throw new Error("The products API returned an unexpected response.");
+          }
+          all.push(...page);
+        } while (page.length === PAGE_SIZE);
 
-      setProducts(all);
-      setStatus("ready");
-    } catch {
-      setStatus("error");
+        setProducts(all);
+        setStatus("ready");
+      } catch {
+        setStatus("error");
+      }
     }
-  }
 
-  loadProducts();
-}, [attempt, category]);
+    loadProducts();
+  }, [attempt, category]);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <h1 className="text-3xl font-bold">{category ? `${category} Products` : "Products"}</h1>
 
-       
+
       {status === "loading" && <div className="pt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">{
-      Array.from({ length: 4 }, (_, i) => (
-        ProductCardSkeleton({ key: i })
-      ))}</div>}
+        Array.from({ length: 4 }, (_, i) => (
+          ProductCardSkeleton({ key: i })
+        ))}</div>}
 
 
       {status === "error" && (
