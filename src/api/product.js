@@ -1,0 +1,29 @@
+import axios from "axios";
+import config from "../config/config";
+
+export const getProducts = async ({ limit=10,category,sort={"price": 1},offset,brands,name,min,max,createdBy, } = {}) => {
+  const response=await axios.get(`${config.apiUrl}/api/products`, {
+    params: {
+      limit,
+      category:category||undefined,
+      sort:sort||undefined,
+      offset:offset||undefined,
+      brands:brands||undefined,
+      name:name||undefined,
+      min:min||undefined,
+      max:max||undefined,
+      createdBy:createdBy||undefined,
+    }
+  });
+  return response.data;
+};
+export const getProductsBrands = async () => {
+  return axios.get(`${config.apiUrl}/api/products/brands`);
+};
+
+export const getProductById = async (id) => {
+  return axios.get(`${config.apiUrl}/api/products/${id}`);
+}
+export const getProductCategory=async () => {
+  return axios.get(`${config.apiUrl}/api/products/categories`);
+}

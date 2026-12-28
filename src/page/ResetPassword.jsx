@@ -51,7 +51,7 @@ export default function ResetPassword() {
     }
     catch (error) {
       toast.error(error.response?.data?.message || 'Password reset failed')
-      localStorage.removeItem("resetToken");
+      
     }
   }
 

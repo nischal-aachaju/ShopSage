@@ -110,7 +110,7 @@ export default function Navbar() {
     }
 
     return (
-        <header className="border-b border-gray-200 bg-white">
+        <header className="sticky top-0 z-50 border-b border-gray-200 bg-white ">
             <a
                 href="#main-content"
                 className="sr-only z-50 rounded bg-white p-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2"
