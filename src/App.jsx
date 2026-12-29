@@ -5,11 +5,12 @@ import CustomerLayout from "./components/layout/CustomerLayout"
 import Dashboard from "./components/layout/Dashboard"
 import Home from "./page/Home"
 import Cart from "./page/Cart"
-const Products=lazy(() => import("./page/Products"))
+const Products = lazy(() => import("./page/Products"))
 import Login from './page/Login'
 import Register from './page/Register'
 import ForgotPassword from './page/ForgotPassword'
 import ResetPassword from './page/ResetPassword'
+import ProductDetails from "./page/ProductDetails"
 import {
   CART_ROUTE,
   DASHBOARD_ROUTE,
@@ -20,6 +21,7 @@ import {
   PRODUCT_CATEGORY_ROUTE,
   REGISTER_ROUTE,
   RESET_PASSWORD_ROUTE,
+  PRODUCT_DETAIL_ROUTE,
 } from "./constants/routes"
 
 const App = () => {
@@ -30,6 +32,8 @@ const App = () => {
           <Route path={HOME_ROUTE} element={<Home />} />
           <Route path={PRODUCTS_ROUTE} element={<Products />} />
           <Route path={PRODUCT_CATEGORY_ROUTE} element={<Products />} />
+          <Route path={PRODUCT_DETAIL_ROUTE} element={<ProductDetails />} />
+
           <Route path={CART_ROUTE} element={<Cart />} />
           {/* <Route path={} element={<Products />} /> */}
         </Route>
@@ -39,7 +43,7 @@ const App = () => {
         <Route path={RESET_PASSWORD_ROUTE} element={<ResetPassword />} />
         <Route path={FORGOT_PASSWORD_ROUTE} element={<ForgotPassword />} />
         <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
-      </Routes>  
+      </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </>
   )

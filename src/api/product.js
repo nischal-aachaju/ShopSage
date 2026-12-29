@@ -22,7 +22,8 @@ export const getProductsBrands = async () => {
 };
 
 export const getProductById = async (id) => {
-  return axios.get(`${config.apiUrl}/api/products/${id}`);
+  const response = await axios.get(`${config.apiUrl}/api/products/${id}`)
+  return response.data
 }
 export const getProductCategory=async () => {
   return axios.get(`${config.apiUrl}/api/products/categories`);

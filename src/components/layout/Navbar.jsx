@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import { Menu, Search, ShoppingCart, UserRound, X } from "lucide-react"
+import { getCartItemCount } from "../../utils/cart"
 import {
     CART_ROUTE,
     DASHBOARD_ROUTE,
@@ -22,6 +23,20 @@ export default function Navbar() {
     const profileButtonRef = useRef(null)
     const navigate = useNavigate()
     const isSignedIn = Boolean(localStorage.getItem("token"))
+
+    const [cartCount, setCartCount] = useState(() => getCartItemCount())
+
+    useEffect(() => {
+        const refreshCartCount = () => setCartCount(getCartItemCount())
+
+        window.addEventListener("shopsage:cart-change", refreshCartCount)
+        window.addEventListener("storage", refreshCartCount)
+
+        return () => {
+            window.removeEventListener("shopsage:cart-change", refreshCartCount)
+            window.removeEventListener("storage", refreshCartCount)
+        }
+    }, [])
 
     useEffect(() => {
         function handleOutsideClick(event) {
@@ -162,8 +177,8 @@ export default function Navbar() {
                         aria-label="Shopping cart, 0 items"
                     >
                         <ShoppingCart size={21} aria-hidden="true" />
-                        <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-black text-[10px] text-white">
-                            0
+                        <span aria-label={`Shopping cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`} className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-black text-[10px] text-white">
+                            {cartCount > 99 ? "99+" : cartCount}
                         </span>
                     </Link>
 
