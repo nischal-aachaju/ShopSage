@@ -59,6 +59,7 @@ export default function NewArrivals() {
         ))}
       </div>
 
+
       <div className="mt-10 flex justify-center">
         <Button onClick={() => navigate("/products")}>View All</Button>
       </div>
