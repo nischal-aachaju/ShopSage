@@ -1,3 +1,4 @@
+import { Image } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function ProductCard({ product }) {
@@ -19,6 +20,11 @@ export default function ProductCard({ product }) {
             loading="lazy"
             className="h-full w-full object-contain p-4"
           />
+        )}
+       {!image && (
+          <div className="flex h-full w-full items-center justify-center">
+            <Image className="h-12 w-12 text-gray-400" />
+          </div>
         )}
       </div>
 

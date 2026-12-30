@@ -24,6 +24,15 @@ function normalizeFilters(filters) {
   };
 }
 
+function buildProductsUrl(path, searchQuery, min = "", max = "") {
+  const params = new URLSearchParams();
+  if (searchQuery) params.set("search", searchQuery);
+  if (min) params.set("min", min);
+  if (max) params.set("max", max);
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
+}
+
 function sortProductData(products, mode) {
   const sorted = [...products];
 
@@ -42,7 +51,7 @@ function sortProductData(products, mode) {
   return sorted.sort((a, b) => direction * (getDate(a) - getDate(b)));
 }
 
-function ProductListing({ category, initialMin, initialMax }) {
+function ProductListing({ category, initialMin, initialMax, searchQuery }) {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
@@ -93,6 +102,7 @@ function ProductListing({ category, initialMin, initialMax }) {
           offset: 0,
           sort: SORT_MODES[sortMode].sort,
           category: filters.categories.length ? filters.categories : undefined,
+          name: searchQuery || undefined,
           min: filters.min,
           max: filters.max,
         });
@@ -110,7 +120,7 @@ function ProductListing({ category, initialMin, initialMax }) {
 
     loadFirstPage();
     return () => { active = false; };
-  }, [attempt, appliedFilters, category, sortMode]);
+  }, [attempt, appliedFilters, category, searchQuery, sortMode]);
 
   const loadMore = useCallback(async () => {
     if (status === "loadingMore" || !hasMore) return;
@@ -123,6 +133,7 @@ function ProductListing({ category, initialMin, initialMax }) {
         offset: products.length,
         sort: SORT_MODES[sortMode].sort,
         category: filters.categories.length ? filters.categories : undefined,
+        name: searchQuery || undefined,
         min: filters.min,
         max: filters.max,
       });
@@ -134,7 +145,7 @@ function ProductListing({ category, initialMin, initialMax }) {
     } catch {
       setStatus("moreError");
     }
-  }, [appliedFilters, hasMore, products.length, sortMode, status]);
+  }, [appliedFilters, hasMore, products.length, searchQuery, sortMode, status]);
 
   const toggleCategory = (name) => {
     setDraftFilters((current) => ({
@@ -156,11 +167,7 @@ function ProductListing({ category, initialMin, initialMax }) {
     const path = selectedCategory
       ? `${PRODUCTS_ROUTE}/category/${encodeURIComponent(selectedCategory)}`
       : PRODUCTS_ROUTE;
-    const params = new URLSearchParams();
-    if (nextFilters.min) params.set("min", nextFilters.min);
-    if (nextFilters.max) params.set("max", nextFilters.max);
-    const query = params.toString();
-    navigate(query ? `${path}?${query}` : path);
+    navigate(buildProductsUrl(path, searchQuery, nextFilters.min, nextFilters.max));
   };
 
   const resetFilters = () => {
@@ -168,13 +175,14 @@ function ProductListing({ category, initialMin, initialMax }) {
     setDraftFilters(reset);
     setAppliedFilters(reset);
     setFilterOpen(false);
-    navigate(category ? `${PRODUCTS_ROUTE}/category/${encodeURIComponent(category)}` : PRODUCTS_ROUTE);
+    const path = category ? `${PRODUCTS_ROUTE}/category/${encodeURIComponent(category)}` : PRODUCTS_ROUTE;
+    navigate(buildProductsUrl(path, searchQuery));
   };
 
   const clearAllFilters = () => {
     setDraftFilters(emptyFilters);
     setAppliedFilters(emptyFilters);
-    navigate(PRODUCTS_ROUTE);
+    navigate(buildProductsUrl(PRODUCTS_ROUTE, searchQuery));
   };
 
   const removeAppliedCategory = (name) => {
@@ -187,11 +195,7 @@ function ProductListing({ category, initialMin, initialMax }) {
     const path = selectedCategory
       ? `${PRODUCTS_ROUTE}/category/${encodeURIComponent(selectedCategory)}`
       : PRODUCTS_ROUTE;
-    const params = new URLSearchParams();
-    if (next.min) params.set("min", next.min);
-    if (next.max) params.set("max", next.max);
-    const query = params.toString();
-    navigate(query ? `${path}?${query}` : path);
+    navigate(buildProductsUrl(path, searchQuery, next.min, next.max));
   };
 
   const removePriceFilter = () => {
@@ -201,7 +205,7 @@ function ProductListing({ category, initialMin, initialMax }) {
     const path = category
       ? `${PRODUCTS_ROUTE}/category/${encodeURIComponent(category)}`
       : PRODUCTS_ROUTE;
-    navigate(path);
+    navigate(buildProductsUrl(path, searchQuery));
   };
 
   const filterCount = Number(appliedFilters.categories.length > 0) + Number(Boolean(appliedFilters.min || appliedFilters.max));
@@ -209,7 +213,7 @@ function ProductListing({ category, initialMin, initialMax }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-4 mt-2 flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
-        <h1 className="text-2xl font-bold md:text-3xl">{category ? `${category} Products` : "Products"}</h1>
+        <h1 className="text-2xl font-bold md:text-3xl">{category ? `${category} Products` : searchQuery ? `Results for “${searchQuery}”` : "Products"}</h1>
 
         <div className="relative flex w-full gap-2 md:w-auto">
           <div className="flex-1 md:flex-none">
@@ -357,6 +361,7 @@ export default function Products() {
   const [searchParams] = useSearchParams();
   const initialMin = searchParams.get("min") ?? "";
   const initialMax = searchParams.get("max") ?? "";
-  const key = `${category ?? "all-products"}:${initialMin}:${initialMax}`;
-  return <ProductListing key={key} category={category} initialMin={initialMin} initialMax={initialMax} />;
+  const searchQuery = searchParams.get("search")?.trim() ?? "";
+  const key = `${category ?? "all-products"}:${initialMin}:${initialMax}:${searchQuery}`;
+  return <ProductListing key={key} category={category} initialMin={initialMin} initialMax={initialMax} searchQuery={searchQuery} />;
 }

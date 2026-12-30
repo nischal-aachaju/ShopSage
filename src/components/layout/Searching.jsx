@@ -1,11 +1,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PRODUCTS_ROUTE } from '../../constants/routes'
 
-const Searching = ({ mobile }) => {
-    const [search, setSearch] = useState("")
+const SearchInput = ({ mobile, initialSearch }) => {
+    const [search, setSearch] = useState(initialSearch)
     const searchTimer = useRef(null)
     const navigate = useNavigate()
 
@@ -18,6 +18,15 @@ const Searching = ({ mobile }) => {
         const query = value.trim()
         navigate(query ? `${PRODUCTS_ROUTE}?search=${encodeURIComponent(query)}` : PRODUCTS_ROUTE)
     }, [navigate, search])
+
+    const clearSearch = () => {
+        if (searchTimer.current) {
+            clearTimeout(searchTimer.current)
+            searchTimer.current = null
+        }
+        setSearch("")
+        navigate(PRODUCTS_ROUTE)
+    }
 
     useEffect(() => {
         if (mobile || !search.trim()) return
@@ -48,7 +57,7 @@ const Searching = ({ mobile }) => {
                         placeholder="Search products"
                         className="min-w-0 flex-1 bg-transparent py-2.5 text-sm outline-none"
                     />
-                    <button type="button" aria-label="Clear search" className="shrink-0 p-2" onClick={()=> setSearch("")}>
+                    <button type="button" aria-label="Clear search" className="shrink-0 p-2" onClick={clearSearch}>
                         <X size={18} aria-hidden="true" />
                     </button>
                     <button type="submit" aria-label="Search" className="shrink-0 p-2">
@@ -77,11 +86,20 @@ const Searching = ({ mobile }) => {
                         placeholder="Search products"
                         className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none"
                     />
+                    <button type="button" aria-label="Clear search" className="shrink-0 p-2" onClick={clearSearch}>
+                        <X size={18} aria-hidden="true" />
+                    </button>
                     <button type="submit" className="sr-only">Search</button>
                 </div>
             </form>
         </div>
     )
+}
+
+const Searching = ({ mobile }) => {
+    const [searchParams] = useSearchParams()
+    const initialSearch = searchParams.get('search') ?? ""
+    return <SearchInput key={initialSearch} mobile={mobile} initialSearch={initialSearch} />
 }
 
 export default Searching
