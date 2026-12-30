@@ -23,6 +23,24 @@ function normalizeFilters(filters) {
   };
 }
 
+function sortProductData(products, mode) {
+  const sorted = [...products];
+
+  if (mode === "price-high" || mode === "price-low") {
+    const direction = mode === "price-high" ? -1 : 1;
+    return sorted.sort((a, b) => direction * ((Number(a.price) || 0) - (Number(b.price) || 0)));
+  }
+
+  const direction = mode === "newest" ? -1 : 1;
+  const getDate = (product) => {
+    const value = product.createdAt ?? product.created_at ?? product.updatedAt ?? product.date;
+    const date = new Date(value ?? 0).getTime();
+    return Number.isNaN(date) ? 0 : date;
+  };
+
+  return sorted.sort((a, b) => direction * (getDate(a) - getDate(b)));
+}
+
 function ProductListing({ category }) {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
@@ -74,7 +92,8 @@ function ProductListing({ category }) {
         });
         if (!Array.isArray(page)) throw new Error("Unexpected products response");
         if (active) {
-          setProducts(page.slice(0, PAGE_SIZE));
+          const sortedPage = sortProductData(page, sortMode);
+          setProducts(sortedPage.slice(0, PAGE_SIZE));
           setHasMore(page.length > PAGE_SIZE);
           setStatus("ready");
         }
@@ -102,7 +121,8 @@ function ProductListing({ category }) {
         max: filters.max,
       });
       if (!Array.isArray(page)) throw new Error("Unexpected products response");
-      setProducts((current) => [...current, ...page.slice(0, PAGE_SIZE)]);
+      const sortedPage = sortProductData(page, sortMode);
+      setProducts((current) => sortProductData([...current, ...sortedPage.slice(0, PAGE_SIZE)], sortMode));
       setHasMore(page.length > PAGE_SIZE);
       setStatus("ready");
     } catch {
