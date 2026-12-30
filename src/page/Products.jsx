@@ -171,12 +171,10 @@ function ProductListing({ category, initialMin, initialMax, searchQuery }) {
   };
 
   const resetFilters = () => {
-    const reset = category ? { ...emptyFilters, categories: [category] } : emptyFilters;
-    setDraftFilters(reset);
-    setAppliedFilters(reset);
+    setDraftFilters(emptyFilters);
+    setAppliedFilters(emptyFilters);
     setFilterOpen(false);
-    const path = category ? `${PRODUCTS_ROUTE}/category/${encodeURIComponent(category)}` : PRODUCTS_ROUTE;
-    navigate(buildProductsUrl(path, searchQuery));
+    navigate(buildProductsUrl(PRODUCTS_ROUTE, searchQuery));
   };
 
   const clearAllFilters = () => {
@@ -226,7 +224,10 @@ function ProductListing({ category, initialMin, initialMax, searchQuery }) {
             >
               <Settings2 size={20} strokeWidth={1.5} />
               <span>Filters</span>
+            
+              {filterCount>0 &&
               <span className="flex size-5 items-center justify-center rounded-full bg-black text-xs text-white">{filterCount}</span>
+              }
             </button>
 
             {filterOpen && (
