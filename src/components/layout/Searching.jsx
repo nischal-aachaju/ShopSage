@@ -1,10 +1,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { PRODUCTS_ROUTE } from '../../constants/routes'
 
 const Searching = ({ mobile }) => {
     const [search, setSearch] = useState("")
     const searchTimer = useRef(null)
+    const navigate = useNavigate()
 
     function submitSearch(event, value = search) {
         event?.preventDefault()
@@ -13,8 +16,7 @@ const Searching = ({ mobile }) => {
             searchTimer.current = null
         }
         const query = value.trim()
-        // navigate(query ? `${PRODUCTS_ROUTE}?search=${encodeURIComponent(query)}` : PRODUCTS_ROUTE)
-        console.log(query);
+        navigate(query ? `${PRODUCTS_ROUTE}?search=${encodeURIComponent(query)}` : PRODUCTS_ROUTE)
     }
 
     useEffect(() => {
