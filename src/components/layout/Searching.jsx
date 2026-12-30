@@ -57,9 +57,11 @@ const SearchInput = ({ mobile, initialSearch }) => {
                         placeholder="Search products"
                         className="min-w-0 flex-1 bg-transparent py-2.5 text-sm outline-none"
                     />
-                    <button type="button" aria-label="Clear search" className="shrink-0 p-2" onClick={clearSearch}>
+                   {search!=="" && (
+                     <button type="button" aria-label="Clear search" className="shrink-0 p-2" onClick={clearSearch}>
                         <X size={18} aria-hidden="true" />
                     </button>
+                   )}
                     <button type="submit" aria-label="Search" className="shrink-0 p-2">
                         <Search size={18} aria-hidden="true" />
                     </button>
@@ -86,9 +88,11 @@ const SearchInput = ({ mobile, initialSearch }) => {
                         placeholder="Search products"
                         className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none"
                     />
-                    <button type="button" aria-label="Clear search" className="shrink-0 p-2" onClick={clearSearch}>
+                    {search !=="" && (
+                     <button type="button" aria-label="Clear search" className="shrink-0 p-2" onClick={clearSearch}>
                         <X size={18} aria-hidden="true" />
                     </button>
+                   )}
                     <button type="submit" className="sr-only">Search</button>
                 </div>
             </form>
