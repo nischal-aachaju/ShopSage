@@ -8,6 +8,12 @@ import { ArrowUpDown, ChevronDown, Settings2, X } from "lucide-react";
 
 const PAGE_SIZE = 10;
 const emptyFilters = { categories: [], min: "", max: "" };
+const SORT_MODES = {
+  newest: { label: "Newest", sort: { createdAt: -1 }, opposite: "oldest" },
+  oldest: { label: "Oldest", sort: { createdAt: 1 }, opposite: "newest" },
+  "price-high": { label: "Price: High to Low", sort: { price: -1 }, opposite: "price-low" },
+  "price-low": { label: "Price: Low to High", sort: { price: 1 }, opposite: "price-high" },
+};
 
 function normalizeFilters(filters) {
   return {
@@ -28,6 +34,8 @@ function ProductListing({ category }) {
   const [draftFilters, setDraftFilters] = useState(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [sortMode, setSortMode] = useState("newest");
+  const [sortOpen, setSortOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -59,6 +67,7 @@ function ProductListing({ category }) {
         const page = await getProducts({
           limit: PAGE_SIZE + 1,
           offset: 0,
+          sort: SORT_MODES[sortMode].sort,
           category: filters.categories.length ? filters.categories : undefined,
           min: filters.min,
           max: filters.max,
@@ -76,7 +85,7 @@ function ProductListing({ category }) {
 
     loadFirstPage();
     return () => { active = false; };
-  }, [attempt, appliedFilters, category]);
+  }, [attempt, appliedFilters, category, sortMode]);
 
   const loadMore = useCallback(async () => {
     if (status === "loadingMore" || !hasMore) return;
@@ -87,6 +96,7 @@ function ProductListing({ category }) {
       const page = await getProducts({
         limit: PAGE_SIZE + 1,
         offset: products.length,
+        sort: SORT_MODES[sortMode].sort,
         category: filters.categories.length ? filters.categories : undefined,
         min: filters.min,
         max: filters.max,
@@ -98,7 +108,7 @@ function ProductListing({ category }) {
     } catch {
       setStatus("moreError");
     }
-  }, [appliedFilters, hasMore, products.length, status]);
+  }, [appliedFilters, hasMore, products.length, sortMode, status]);
 
   const toggleCategory = (name) => {
     setDraftFilters((current) => ({
@@ -210,11 +220,42 @@ function ProductListing({ category }) {
             )}
           </div>
 
-          <button type="button" className="flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm md:flex-none md:gap-3 md:px-4 md:text-base">
-            <ArrowUpDown size={20} strokeWidth={1.5} />
-            <span>Sort: Newest</span>
-            <ChevronDown size={18} strokeWidth={1.5} />
-          </button>
+          <div className="relative flex flex-1 md:flex-none">
+            <button
+              type="button"
+              onClick={() => setSortMode(SORT_MODES[sortMode].opposite)}
+              className="flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-l-xl border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm transition hover:bg-gray-100 md:flex-none md:gap-3 md:px-4 md:text-base"
+              aria-label={`Current sort: ${SORT_MODES[sortMode].label}. Click to reverse sort direction.`}
+            >
+              <ArrowUpDown size={20} strokeWidth={1.5} />
+              <span>Sort: {SORT_MODES[sortMode].label}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Choose sort order"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen((open) => !open)}
+              className="flex h-11 items-center rounded-r-xl border border-gray-200 bg-gray-50 px-2 transition hover:bg-gray-100"
+            >
+              <ChevronDown size={18} strokeWidth={1.5} />
+            </button>
+            {sortOpen && (
+              <div className="absolute right-0 top-full z-40 mt-2 w-56 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl" role="menu" aria-label="Sort products">
+                {Object.entries(SORT_MODES).map(([value, option]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={sortMode === value}
+                    onClick={() => { setSortMode(value); setSortOpen(false); }}
+                    className={`w-full rounded-lg px-3 py-2 text-left text-sm transition hover:bg-gray-100 ${sortMode === value ? "bg-gray-100 font-semibold text-black" : "text-gray-700"}`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
