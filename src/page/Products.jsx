@@ -1,70 +1,259 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getProducts } from "../api/product";
+import { getProductCategory, getProducts } from "../api/product";
 import Button from "../components/UI/Button";
 import ProductCard from "../components/layout/ProductCard";
+import ProductCardSkeleton from "../components/UI/ProductCardSkeleton";
+import { ArrowUpDown, ChevronDown, Settings2, X } from "lucide-react";
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 10;
+const emptyFilters = { categories: [], min: "", max: "" };
+
+function normalizeFilters(filters) {
+  return {
+    categories: filters.categories,
+    min: filters.min ? Number(filters.min) : undefined,
+    max: filters.max ? Number(filters.max) : undefined,
+  };
+}
 
 export default function Products() {
   const { category } = useParams();
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
+  const [categories, setCategories] = useState([]);
+  const [categoryStatus, setCategoryStatus] = useState("loading");
+  const initialFilters = category ? { ...emptyFilters, categories: [category] } : emptyFilters;
+  const [draftFilters, setDraftFilters] = useState(initialFilters);
+  const [appliedFilters, setAppliedFilters] = useState(initialFilters);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
 
   useEffect(() => {
-  async function loadProducts() {
-    setStatus("loading");
+    let active = true;
+    getProductCategory()
+      .then((response) => {
+        const items = Array.isArray(response.data) ? response.data : [];
+        if (active) {
+          setCategories(items.map((item) => typeof item === "string" ? item : item?.name).filter(Boolean));
+          setCategoryStatus("ready");
+        }
+      })
+      .catch(() => {
+        if (active) setCategoryStatus("error");
+      });
+
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    setDraftFilters(category ? { ...emptyFilters, categories: [category] } : emptyFilters);
+    setAppliedFilters(category ? { ...emptyFilters, categories: [category] } : emptyFilters);
+  }, [category]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadFirstPage() {
+      setStatus("loading");
+      setProducts([]);
+      setHasMore(false);
+
+      try {
+        const filters = normalizeFilters(appliedFilters);
+        const page = await getProducts({
+          limit: PAGE_SIZE + 1,
+          offset: 0,
+          category: filters.categories.length ? filters.categories : undefined,
+          min: filters.min,
+          max: filters.max,
+        });
+        if (!Array.isArray(page)) throw new Error("Unexpected products response");
+        if (active) {
+          setProducts(page.slice(0, PAGE_SIZE));
+          setHasMore(page.length > PAGE_SIZE);
+          setStatus("ready");
+        }
+      } catch {
+        if (active) setStatus("error");
+      }
+    }
+
+    loadFirstPage();
+    return () => { active = false; };
+  }, [attempt, appliedFilters, category]);
+
+  const loadMore = useCallback(async () => {
+    if (status === "loadingMore" || !hasMore) return;
+    setStatus("loadingMore");
 
     try {
-      const all = [];
-      let page;
-
-      do {
-        page = await getProducts({ limit: PAGE_SIZE, offset: all.length, category });
-        if (!Array.isArray(page)) {
-          throw new Error("The products API returned an unexpected response.");
-        }
-        all.push(...page);
-      } while (page.length === PAGE_SIZE);
-
-      setProducts(all);
+      const filters = normalizeFilters(appliedFilters);
+      const page = await getProducts({
+        limit: PAGE_SIZE + 1,
+        offset: products.length,
+        category: filters.categories.length ? filters.categories : undefined,
+        min: filters.min,
+        max: filters.max,
+      });
+      if (!Array.isArray(page)) throw new Error("Unexpected products response");
+      setProducts((current) => [...current, ...page.slice(0, PAGE_SIZE)]);
+      setHasMore(page.length > PAGE_SIZE);
       setStatus("ready");
     } catch {
-      setStatus("error");
+      setStatus("moreError");
     }
-  }
+  }, [appliedFilters, category, hasMore, products.length, status]);
 
-  loadProducts();
-}, [attempt, category]);
+  const toggleCategory = (name) => {
+    setDraftFilters((current) => ({
+      ...current,
+      categories: current.categories.includes(name)
+        ? current.categories.filter((item) => item !== name)
+        : [...current.categories, name],
+    }));
+  };
+
+  const applyFilters = () => {
+    setAppliedFilters({
+      ...draftFilters,
+      min: draftFilters.min === "" ? "" : String(Math.max(0, Number(draftFilters.min) || 0)),
+      max: draftFilters.max === "" ? "" : String(Math.max(0, Number(draftFilters.max) || 0)),
+    });
+    setFilterOpen(false);
+  };
+
+  const resetFilters = () => {
+    const reset = category ? { ...emptyFilters, categories: [category] } : emptyFilters;
+    setDraftFilters(reset);
+    setAppliedFilters(reset);
+    setFilterOpen(false);
+  };
+
+  const clearAllFilters = () => {
+    setDraftFilters(emptyFilters);
+    setAppliedFilters(emptyFilters);
+  };
+
+  const removeAppliedCategory = (name) => {
+    const categories = appliedFilters.categories.filter((item) => item !== name);
+    const next = { ...appliedFilters, categories };
+    setAppliedFilters(next);
+    setDraftFilters(next);
+  };
+
+  const filterCount = Number(appliedFilters.categories.length > 0) + Number(Boolean(appliedFilters.min || appliedFilters.max));
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold">{category ? `${category} Products` : "Products"}</h1>
+      <div className="mb-4 mt-2 flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
+        <h1 className="text-2xl font-bold md:text-3xl">{category ? `${category} Products` : "Products"}</h1>
 
-      {status === "loading" && (
-        <p className="mt-8 text-center text-gray-600" role="status">
-          Loading products...
-        </p>
-      )}
+        <div className="relative flex w-full gap-2 md:w-auto">
+          <div className="flex-1 md:flex-none">
+            <button
+              type="button"
+              aria-expanded={filterOpen}
+              aria-controls="product-filter-popup"
+              onClick={() => setFilterOpen((open) => !open)}
+              className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm md:w-auto md:gap-3 md:px-4 md:text-base"
+            >
+              <Settings2 size={20} strokeWidth={1.5} />
+              <span>Filters</span>
+              <span className="flex size-5 items-center justify-center rounded-full bg-black text-xs text-white">{filterCount}</span>
+            </button>
 
-      {status === "error" && (
-        <div className="mt-8 flex flex-col items-center gap-4">
-          <p className="text-gray-600">Could not load products. Please try again.</p>
-          <Button onClick={() => setAttempt((count) => count + 1)}>Retry</Button>
+            {filterOpen && (
+              <div id="product-filter-popup" className="absolute right-0 top-full z-50 mt-3 w-[min(25rem,calc(100vw-2rem))] rounded-2xl border border-gray-200 bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.18)]">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-xl font-bold tracking-tight">Filter products</h2>
+                  <button type="button" aria-label="Close filters" onClick={() => setFilterOpen(false)} className="rounded-lg p-1.5 text-gray-700 transition hover:bg-gray-100 hover:text-black">
+                    <X size={22} />
+                  </button>
+                </div>
+
+                <fieldset>
+                  <legend className="mb-2 text-base font-semibold">Category</legend>
+                  {categoryStatus === "loading" && <p className="py-2 text-sm text-gray-500">Loading categories…</p>}
+                  {categoryStatus === "error" && <p className="py-2 text-sm text-red-600">Could not load categories.</p>}
+                  {categoryStatus === "ready" && (
+                    <div className="max-h-44 space-y-0.5 overflow-y-auto overscroll-contain pr-2">
+                      {categories.map((name) => (
+                        <label key={name} className="flex min-h-8 cursor-pointer items-center gap-3 rounded-lg px-1 text-sm text-gray-700 transition hover:bg-gray-50">
+                          <input
+                            type="checkbox"
+                            checked={draftFilters.categories.includes(name)}
+                            onChange={() => toggleCategory(name)}
+                            className="size-4 cursor-pointer accent-violet-600"
+                          />
+                          <span>{name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </fieldset>
+
+                <div className="my-4 border-t border-gray-200" />
+                <fieldset>
+                  <legend className="mb-2 text-base font-semibold">Price range</legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="rounded-xl border border-gray-200 px-3 py-2 text-xs text-gray-600 transition focus-within:border-gray-400">
+                      Min price
+                      <input type="number" min="0" value={draftFilters.min} onChange={(event) => setDraftFilters((current) => ({ ...current, min: event.target.value }))} placeholder="Rs. 1,000" className="mt-1 w-full bg-transparent text-base text-gray-900 outline-none" />
+                    </label>
+                    <label className="rounded-xl border border-gray-200 px-3 py-2 text-xs text-gray-600 transition focus-within:border-gray-400">
+                      Max price
+                      <input type="number" min="0" value={draftFilters.max} onChange={(event) => setDraftFilters((current) => ({ ...current, max: event.target.value }))} placeholder="Rs. 50,000" className="mt-1 w-full bg-transparent text-base text-gray-900 outline-none" />
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  <button type="button" onClick={resetFilters} className="h-11 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium transition hover:bg-gray-100">Reset</button>
+                  <button type="button" onClick={applyFilters} className="h-11 rounded-xl bg-black text-sm font-medium text-white transition hover:bg-gray-800">Apply Filters</button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button type="button" className="flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm md:flex-none md:gap-3 md:px-4 md:text-base">
+            <ArrowUpDown size={20} strokeWidth={1.5} />
+            <span>Sort: Newest</span>
+            <ChevronDown size={18} strokeWidth={1.5} />
+          </button>
         </div>
-      )}
+      </div>
 
-      {status === "ready" && products.length === 0 && (
-        <p className="mt-8 text-center text-gray-600">No products found.</p>
-      )}
-
-      {status === "ready" && products.length > 0 && (
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product._id} product={product} />
+      {(appliedFilters.categories.length > 0 || appliedFilters.min || appliedFilters.max) && (
+        <div className="mb-5 flex flex-wrap items-center gap-2.5">
+          {appliedFilters.categories.map((name) => (
+            <button key={name} type="button" onClick={() => removeAppliedCategory(name)} className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 shadow-sm transition hover:border-gray-300 hover:bg-gray-100">
+              {name}<X size={15} className="text-gray-500" />
+            </button>
           ))}
+          {(appliedFilters.min || appliedFilters.max) && (
+            <button type="button" onClick={() => { const next = { ...appliedFilters, min: "", max: "" }; setAppliedFilters(next); setDraftFilters(next); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 shadow-sm transition hover:border-gray-300 hover:bg-gray-100">
+              {appliedFilters.min ? `Rs. ${Number(appliedFilters.min).toLocaleString()}` : "Any"} – {appliedFilters.max ? `Rs. ${Number(appliedFilters.max).toLocaleString()}` : "Any"}<X size={15} className="text-gray-500" />
+            </button>
+          )}
+          <button type="button" onClick={clearAllFilters} className="h-10 px-2 text-sm font-medium text-violet-600 transition hover:text-violet-800">Clear all</button>
         </div>
+      )}
+
+      {status === "loading" && <div className="grid grid-cols-2 gap-4 pt-6 lg:grid-cols-4" aria-label="Loading products">{Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)}</div>}
+      {status === "error" && <div className="mt-8 flex flex-col items-center gap-4"><p className="text-gray-600">Could not load products. Please try again.</p><Button onClick={() => setAttempt((count) => count + 1)}>Retry</Button></div>}
+      {status !== "loading" && status !== "error" && products.length === 0 && <p className="mt-8 text-center text-gray-600">No products found.</p>}
+
+      {products.length > 0 && (
+        <>
+          <p className="mt-6 text-sm text-gray-600" aria-live="polite">Showing {products.length} products{hasMore ? "" : " — all products loaded"}</p>
+          <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+            {products.map((product) => <ProductCard key={product._id} product={product} />)}
+            {status === "loadingMore" && Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={`loading-${i}`} />)}
+          </div>
+          {hasMore && <div className="mt-10 flex flex-col items-center gap-3">{status === "moreError" && <p className="text-sm text-red-600" role="alert">Could not load more products.</p>}<Button onClick={loadMore} disabled={status === "loadingMore"}>{status === "loadingMore" ? "Loading…" : status === "moreError" ? "Try again" : "Load more ..."}</Button></div>}
+        </>
       )}
     </section>
   );

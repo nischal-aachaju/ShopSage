@@ -1,6 +1,7 @@
 import BrandMarquee from "./BrandMarquee";
 import heroImage from "../../assets/heroImage.svg";
 import HeroStar from "../../assets/HeroStar.svg";
+import { Link } from "react-router-dom";
 const STATS = [
   { value: "5+", label: "International Brands" },
   { value: "200+", label: "High-Quality Products" },
@@ -21,12 +22,12 @@ export default function Hero() {
               designed to bring out your individuality and cater to your sense
               of style.
             </p>
-            <a
-              href="/shop"
+            <Link
+              to="/products"
               className="inline-block w-full rounded-full bg-black px-16 py-4 text-center text-white transition hover:bg-neutral-800 sm:w-auto"
             >
               Shop Now
-            </a>
+            </Link>
 
             <ul className="mt-6 grid grid-cols-3 gap-x-2 md:mt-12">
               {STATS.map((stat) => (
