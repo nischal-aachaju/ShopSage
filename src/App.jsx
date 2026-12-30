@@ -1,16 +1,16 @@
-import { Route, Routes } from 'react-router-dom'
-import { lazy } from 'react'
-import { ToastContainer } from 'react-toastify'
-import CustomerLayout from "./components/layout/CustomerLayout"
-import Dashboard from "./components/layout/Dashboard"
-import Home from "./page/Home"
-import Cart from "./page/Cart"
-const Products = lazy(() => import("./page/Products"))
-import Login from './page/Login'
-import Register from './page/Register'
-import ForgotPassword from './page/ForgotPassword'
-import ResetPassword from './page/ResetPassword'
-import ProductDetails from "./page/ProductDetails"
+import { Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { ToastContainer } from "react-toastify";
+import CustomerLayout from "./components/layout/CustomerLayout";
+import Dashboard from "./components/layout/Dashboard";
+import Home from "./page/Home";
+import Cart from "./page/Cart";
+const Products = lazy(() => import("./page/Products"));
+import Login from "./page/Login";
+import Register from "./page/Register";
+import ForgotPassword from "./page/ForgotPassword";
+import ResetPassword from "./page/ResetPassword";
+import ProductDetails from "./page/ProductDetails";
 import {
   CART_ROUTE,
   DASHBOARD_ROUTE,
@@ -22,7 +22,7 @@ import {
   REGISTER_ROUTE,
   RESET_PASSWORD_ROUTE,
   PRODUCT_DETAIL_ROUTE,
-} from "./constants/routes"
+} from "./constants/routes";
 
 const App = () => {
   return (
@@ -30,7 +30,16 @@ const App = () => {
       <Routes>
         <Route element={<CustomerLayout />}>
           <Route path={HOME_ROUTE} element={<Home />} />
-          <Route path={PRODUCTS_ROUTE} element={<Products />} />
+          <Route
+            path={PRODUCTS_ROUTE}
+            element={
+              <Suspense
+                fallback={<div className="p-10 text-center">Loading...</div>}
+              >
+                <Products />
+              </Suspense>
+            }
+          />
           <Route path={PRODUCT_CATEGORY_ROUTE} element={<Products />} />
           <Route path={PRODUCT_DETAIL_ROUTE} element={<ProductDetails />} />
 
@@ -46,7 +55,7 @@ const App = () => {
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </>
-  )
-}
+  );
+};
 
-export default App
+export default App;
