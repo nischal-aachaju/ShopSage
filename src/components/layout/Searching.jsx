@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { PRODUCTS_ROUTE } from '../../constants/routes'
@@ -9,7 +9,7 @@ const Searching = ({ mobile }) => {
     const searchTimer = useRef(null)
     const navigate = useNavigate()
 
-    function submitSearch(event, value = search) {
+    const submitSearch = useCallback((event, value = search) => {
         event?.preventDefault()
         if (searchTimer.current) {
             clearTimeout(searchTimer.current)
@@ -17,7 +17,7 @@ const Searching = ({ mobile }) => {
         }
         const query = value.trim()
         navigate(query ? `${PRODUCTS_ROUTE}?search=${encodeURIComponent(query)}` : PRODUCTS_ROUTE)
-    }
+    }, [navigate, search])
 
     useEffect(() => {
         if (mobile || !search.trim()) return
@@ -33,7 +33,7 @@ const Searching = ({ mobile }) => {
                 searchTimer.current = null
             }
         }
-    }, [mobile, search])
+    }, [mobile, search, submitSearch])
 
     // Mobile view
     if (mobile) {

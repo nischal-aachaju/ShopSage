@@ -17,8 +17,7 @@ function normalizeFilters(filters) {
   };
 }
 
-export default function Products() {
-  const { category } = useParams();
+function ProductListing({ category }) {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
   const [hasMore, setHasMore] = useState(false);
@@ -29,7 +28,6 @@ export default function Products() {
   const [draftFilters, setDraftFilters] = useState(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -47,11 +45,6 @@ export default function Products() {
 
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    setDraftFilters(category ? { ...emptyFilters, categories: [category] } : emptyFilters);
-    setAppliedFilters(category ? { ...emptyFilters, categories: [category] } : emptyFilters);
-  }, [category]);
 
   useEffect(() => {
     let active = true;
@@ -105,14 +98,12 @@ export default function Products() {
     } catch {
       setStatus("moreError");
     }
-  }, [appliedFilters, category, hasMore, products.length, status]);
+  }, [appliedFilters, hasMore, products.length, status]);
 
   const toggleCategory = (name) => {
     setDraftFilters((current) => ({
       ...current,
-      categories: current.categories.includes(name)
-        ? current.categories.filter((item) => item !== name)
-        : [...current.categories, name],
+      categories: [name],
     }));
   };
 
@@ -183,7 +174,8 @@ export default function Products() {
                       {categories.map((name) => (
                         <label key={name} className="flex min-h-8 cursor-pointer items-center gap-3 rounded-lg px-1 text-sm text-gray-700 transition hover:bg-gray-50">
                           <input
-                            type="checkbox"
+                            type="radio"
+                            name="product-category-filter"
                             checked={draftFilters.categories.includes(name)}
                             onChange={() => toggleCategory(name)}
                             className="size-4 cursor-pointer accent-violet-600"
@@ -258,4 +250,9 @@ export default function Products() {
       )}
     </section>
   );
+}
+
+export default function Products() {
+  const { category } = useParams();
+  return <ProductListing key={category ?? "all-products"} category={category} />;
 }
