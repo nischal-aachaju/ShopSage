@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
-import { Menu, Search, ShoppingCart, UserRound, X } from "lucide-react"
+import { Menu, ShoppingCart, UserRound, X } from "lucide-react"
 import { getCartItemCount } from "../../utils/cart"
 import {
     CART_ROUTE,
@@ -11,6 +11,7 @@ import {
     REGISTER_ROUTE,
 } from "../../constants/routes"
 
+import Searching from "./Searching.jsx"
 const navLinkClass = ({ isActive }) =>
     `rounded px-2 py-2 text-sm hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? "font-semibold text-black" : "text-gray-700"
     }`
@@ -18,7 +19,7 @@ const navLinkClass = ({ isActive }) =>
 export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
-    const [search, setSearch] = useState("")
+
     const profileRef = useRef(null)
     const profileButtonRef = useRef(null)
     const navigate = useNavigate()
@@ -68,12 +69,7 @@ export default function Navbar() {
         }
     }, [profileOpen])
 
-    function submitSearch(event) {
-        event.preventDefault()
-        const query = search.trim()
-        navigate(query ? `${PRODUCTS_ROUTE}?search=${encodeURIComponent(query)}` : PRODUCTS_ROUTE)
-        setMobileOpen(false)
-    }
+
 
     function signOut() {
         localStorage.removeItem("token")
@@ -152,25 +148,7 @@ export default function Navbar() {
                     <NavLink to={PRODUCTS_ROUTE} className={navLinkClass}>Products</NavLink>
                 </nav>
                 <div className="flex min-w-0 items-center justify-end gap-1">
-                    <form
-                        onSubmit={submitSearch}
-                        role="search"
-                        className="mr-2 hidden w-72 md:flex lg:w-96"
-                    >
-                        <label htmlFor="desktop-search" className="sr-only">Search products</label>
-                        <div className="flex w-full items-center rounded-full bg-gray-100 px-4">
-                            <Search size={18} aria-hidden="true" />
-                            <input
-                                id="desktop-search"
-                                value={search}
-                                onChange={(event) => setSearch(event.target.value)}
-                                placeholder="Search products"
-                                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none"
-                            />
-                            <button type="submit" className="sr-only">Search</button>
-                        </div>
-                    </form>
-
+                   <Searching mobileOpen={mobileOpen} />
                     <Link
                         to={CART_ROUTE}
                         className="relative rounded-full p-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -260,23 +238,8 @@ export default function Navbar() {
 
             {mobileOpen && (
                 <div id="mobile-navigation" className="border-t border-gray-200 px-4 py-4 md:hidden">
-                    <form onSubmit={submitSearch} role="search" className="mb-3 flex">
-                        <label htmlFor="mobile-search" className="sr-only">Search products</label>
-                        <input
-                            id="mobile-search"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search products"
-                            className="min-w-0 flex-1 rounded-l border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary focus:ring-0.5 focus:ring-primary"
-                        />
-                        <button
-                            type="submit"
-                            aria-label="Search products"
-                            className="rounded-r bg-black px-3 text-white"
-                        >
-                            <Search size={18} aria-hidden="true" />
-                        </button>
-                    </form>
+                    <Searching mobile />
+                    
 
                     <nav aria-label="Mobile navigation" className="flex flex-col">
                         <NavLink to={HOME_ROUTE} onClick={() => setMobileOpen(false)} className={navLinkClass}>
