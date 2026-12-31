@@ -4,11 +4,11 @@ import { Menu, ShoppingCart, UserRound, X } from "lucide-react"
 import { getCartItemCount } from "../../utils/cart"
 import {
     CART_ROUTE,
-
     HOME_ROUTE,
     LOGIN_ROUTE,
     PRODUCTS_ROUTE,
     PROFILE_ROUTE,
+    DASHBOARD_ROUTE,
     REGISTER_ROUTE,
 } from "../../constants/routes"
 
