@@ -2,11 +2,18 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { login } from "../api/auth"
+<<<<<<< HEAD
 import { useNavigate, Link } from "react-router-dom";
 import {  HOME_ROUTE } from "../constants/routes";
 import { toast } from 'react-toastify'
 import PasswordInput from "../components/UI/PasswordInput"
 import { X } from "lucide-react";
+=======
+import { useNavigate,Link  } from "react-router-dom";
+import { DASHBOARD_ROUTE } from "../constants/routes";
+import { toast } from 'react-toastify'
+import PasswordInput from "../components/UI/PasswordInput"
+>>>>>>> 03527946c9c5f0be32b7d0d64460b7b53342e600
 
 const inputClass =
     "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"

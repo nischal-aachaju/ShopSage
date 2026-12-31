@@ -22,9 +22,13 @@ import {
   REGISTER_ROUTE,
   RESET_PASSWORD_ROUTE,
   PRODUCT_DETAIL_ROUTE,
+<<<<<<< HEAD
   PROFILE_ROUTE,
 } from "./constants/routes";
 import Profile from "./page/Profile";
+=======
+} from "./constants/routes";
+>>>>>>> 03527946c9c5f0be32b7d0d64460b7b53342e600
 
 const App = () => {
   return (

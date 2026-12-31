@@ -4,11 +4,11 @@ import { Menu, ShoppingCart, UserRound, X } from "lucide-react"
 import { getCartItemCount } from "../../utils/cart"
 import {
     CART_ROUTE,
+    PROFILE_ROUTE,
+    DASHBOARD_ROUTE,
     HOME_ROUTE,
     LOGIN_ROUTE,
     PRODUCTS_ROUTE,
-    PROFILE_ROUTE,
-    DASHBOARD_ROUTE,
     REGISTER_ROUTE,
 } from "../../constants/routes"
 
@@ -185,11 +185,19 @@ export default function Navbar() {
                                     <>
                                         <Link
                                             role="menuitem"
+<<<<<<< HEAD
                                             to={PROFILE_ROUTE}
                                             onClick={() => setProfileOpen(false)}
                                             className="block rounded px-3 py-2 text-sm hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-black"
                                         >
                                             Profile
+=======
+                                            to={DASHBOARD_ROUTE}
+                                            onClick={() => setProfileOpen(false)}
+                                            className="block rounded px-3 py-2 text-sm hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-black"
+                                        >
+                                            Dashboard
+>>>>>>> 03527946c9c5f0be32b7d0d64460b7b53342e600
                                         </Link>
                                         <button
                                             role="menuitem"

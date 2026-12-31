@@ -6,6 +6,7 @@ import { HOME_ROUTE } from "../constants/routes";
 import { toast } from "react-toastify";
 import PasswordInput from "../components/UI/PasswordInput";
 import { X } from "lucide-react";
+import { toast } from "react-toastify";
 const inputClass =
   "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
 
