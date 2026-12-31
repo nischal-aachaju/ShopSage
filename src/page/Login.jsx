@@ -2,18 +2,11 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { login } from "../api/auth"
-<<<<<<< HEAD
 import { useNavigate, Link } from "react-router-dom";
 import {  HOME_ROUTE } from "../constants/routes";
 import { toast } from 'react-toastify'
 import PasswordInput from "../components/UI/PasswordInput"
 import { X } from "lucide-react";
-=======
-import { useNavigate,Link  } from "react-router-dom";
-import { DASHBOARD_ROUTE } from "../constants/routes";
-import { toast } from 'react-toastify'
-import PasswordInput from "../components/UI/PasswordInput"
->>>>>>> 03527946c9c5f0be32b7d0d64460b7b53342e600
 
 const inputClass =
     "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -40,8 +33,9 @@ export default function Login() {
 
 
         } catch (error) {
-
-            toast.error(error.response?.data?.message || 'Login failed')
+            const message = error.response?.data?.message || 'Login failed'
+            setError(message)
+            toast.error(message)
         }
     }
 
@@ -53,7 +47,7 @@ export default function Login() {
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
             >
-                <button className="cursor-pointer hover:bg-red-300 transition-all absolute top-4 right-4" onClick={() => navigate(HOME_ROUTE)}>
+                <button type="button" aria-label="Close login" className="cursor-pointer hover:bg-red-300 transition-all absolute top-4 right-4" onClick={() => navigate(HOME_ROUTE)}>
                     <X />
                 </button>
                 <h1 className="text-3xl font-semibold text-center text-gray-900">

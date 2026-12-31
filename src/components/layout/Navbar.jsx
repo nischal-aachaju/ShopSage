@@ -185,19 +185,19 @@ export default function Navbar() {
                                     <>
                                         <Link
                                             role="menuitem"
-<<<<<<< HEAD
                                             to={PROFILE_ROUTE}
                                             onClick={() => setProfileOpen(false)}
                                             className="block rounded px-3 py-2 text-sm hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-black"
                                         >
                                             Profile
-=======
+                                        </Link>
+                                        <Link
+                                            role="menuitem"
                                             to={DASHBOARD_ROUTE}
                                             onClick={() => setProfileOpen(false)}
                                             className="block rounded px-3 py-2 text-sm hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-black"
                                         >
                                             Dashboard
->>>>>>> 03527946c9c5f0be32b7d0d64460b7b53342e600
                                         </Link>
                                         <button
                                             role="menuitem"
