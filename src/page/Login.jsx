@@ -2,8 +2,11 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { login } from "../api/auth"
-import { useNavigate } from "react-router-dom";
-import { DASHBOARD_ROUTE } from "../constants/routes";
+import { useNavigate, Link } from "react-router-dom";
+import {  HOME_ROUTE } from "../constants/routes";
+import { toast } from 'react-toastify'
+import PasswordInput from "../components/UI/PasswordInput"
+import { X } from "lucide-react";
 
 const inputClass =
     "w-full rounded border border-gray-300 bg-[#f8faf7] px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -25,21 +28,27 @@ export default function Login() {
             const response = await login({ email: data.email.trim(), password: data.password })
             const token = response.data.token;
             localStorage.setItem("token", token)
-             navigate(DASHBOARD_ROUTE, { replace: true });
+            navigate(HOME_ROUTE, { replace: true });
+            toast.success('Logged in successfully!')
 
 
-        } catch (err) {
-            setError(err.message || "Login failed")
+        } catch (error) {
+
+            toast.error(error.response?.data?.message || 'Login failed')
         }
     }
 
     return (
-        <div className="w-full min-h-screen flex justify-center items-center bg-[#f8faf7] px-4">
+        <div className="w-full min-h-screen  flex justify-center items-center bg-[#f8faf7] px-4">
+
             <form
-                className="w-full max-w-100 bg-ternary rounded-lg border border-gray-200 shadow-sm px-7 py-8 flex flex-col"
+                className=" relative w-full max-w-100 bg-ternary rounded-lg border border-gray-200 shadow-sm px-7 py-8 flex flex-col"
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
             >
+                <button className="cursor-pointer hover:bg-red-300 transition-all absolute top-4 right-4" onClick={() => navigate(HOME_ROUTE)}>
+                    <X />
+                </button>
                 <h1 className="text-3xl font-semibold text-center text-gray-900">
                     Welcome back
                 </h1>
@@ -80,13 +89,10 @@ export default function Login() {
                     <label htmlFor="password" className="text-gray-800">
                         Password
                     </label>
-                    <a href="/forgot-password" className="text-primary hover:underline">
-                        Forgot Password?
-                    </a>
+                    <Link to="/forgot-password">Forgot Password?</Link>
                 </div>
-                <input
+                <PasswordInput
                     id="password"
-                    type="password"
                     placeholder="••••••••"
                     className={inputClass}
                     aria-invalid={errors.password ? "true" : "false"}
@@ -106,13 +112,15 @@ export default function Login() {
                     {isSubmitting ? "Signing in..." : "Sign In"}
                 </button>
 
+
                 <p className="mt-7 text-sm text-center text-gray-500">
                     Don't have an account?{" "}
-                    <a href="/register" className="ml-1 text-primary hover:underline">
+                    <Link to="/register" className="ml-1 text-primary hover:underline">
                         Create an Account
-                    </a>
+                    </Link>
                 </p>
             </form>
+
         </div>
     )
 }
