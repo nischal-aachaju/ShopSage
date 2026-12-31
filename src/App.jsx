@@ -24,9 +24,11 @@ import {
   PRODUCT_DETAIL_ROUTE,
   PROFILE_ROUTE,
   PROFILE_EDIT_ROUTE,
+  ORDERS_ROUTE,
 } from "./constants/routes";
 import Profile from "./page/Profile";
 import EditProfile from "./page/EditProfile";
+import Orders from "./page/Orders";
 import Dashboard from "./page/Dashboard";
 
 const App = () => {
@@ -61,6 +63,7 @@ const App = () => {
         <Route element={<CustomerLayout />}>
           <Route path={PROFILE_ROUTE} element={<Profile />} />
           <Route path={PROFILE_EDIT_ROUTE} element={<EditProfile />} />
+          <Route path={ORDERS_ROUTE} element={<Orders />} />
         </Route>
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />

@@ -7,6 +7,7 @@ import { getCurrentUserId, normalizeUser } from "../../utils/user"
 import {
     CART_ROUTE,
     PROFILE_ROUTE,
+    ORDERS_ROUTE,
     DASHBOARD_ROUTE,
     HOME_ROUTE,
     LOGIN_ROUTE,
@@ -214,7 +215,7 @@ export default function Navbar() {
                                 role="menu"
                                 aria-label="Profile"
                                 onKeyDown={handleProfileMenuKeyDown}
-                                className="absolute right-0 z-20 mt-2 w-44 rounded-lg border border-gray-200 bg-white p-2 shadow-lg"
+                                className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-gray-200 bg-white p-2 shadow-lg"
                             >
                                 {isSignedIn ? (
                                     <>
@@ -233,6 +234,14 @@ export default function Navbar() {
                                             className="block rounded px-3 py-2 text-sm hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-black"
                                         >
                                             Dashboard
+                                        </Link>
+                                        <Link
+                                            role="menuitem"
+                                            to={ORDERS_ROUTE}
+                                            onClick={() => setProfileOpen(false)}
+                                            className="block rounded px-3 py-2 text-sm hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-black"
+                                        >
+                                            My orders
                                         </Link>
                                         <button
                                             role="menuitem"
