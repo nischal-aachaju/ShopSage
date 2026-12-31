@@ -30,13 +30,14 @@ import Profile from "./page/Profile";
 import EditProfile from "./page/EditProfile";
 import Orders from "./page/Orders";
 import Dashboard from "./page/Dashboard";
+import Container from "./components/layout/Container";
 
 const App = () => {
   return (
     <>
       <Routes>
         <Route element={<CustomerLayout />}>
-          <Route path={HOME_ROUTE} element={<Home />} />
+ <Route path={HOME_ROUTE} element={<Home />} />
           <Route
             path={PRODUCTS_ROUTE}
             element={
@@ -52,19 +53,18 @@ const App = () => {
 
 
           <Route path={CART_ROUTE} element={<Cart />} />
-        <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
+          <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
+          <Route path={PROFILE_ROUTE} element={<Profile />} />
+          <Route path={PROFILE_EDIT_ROUTE} element={<EditProfile />} />
+          <Route path={ORDERS_ROUTE} element={<Orders />} />
         </Route>
 
         <Route path={REGISTER_ROUTE} element={<Register />} />
         <Route path={LOGIN_ROUTE} element={<Login />} />
         <Route path={RESET_PASSWORD_ROUTE} element={<ResetPassword />} />
         <Route path={FORGOT_PASSWORD_ROUTE} element={<ForgotPassword />} />
-        
-        <Route element={<CustomerLayout />}>
-          <Route path={PROFILE_ROUTE} element={<Profile />} />
-          <Route path={PROFILE_EDIT_ROUTE} element={<EditProfile />} />
-          <Route path={ORDERS_ROUTE} element={<Orders />} />
-        </Route>
+
+   
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </>
