@@ -2,7 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { ToastContainer } from "react-toastify";
 import CustomerLayout from "./components/layout/CustomerLayout";
-import Dashboard from "./components/layout/Dashboard";
+
 import Home from "./page/Home";
 import Cart from "./page/Cart";
 const Products = lazy(() => import("./page/Products"));
@@ -23,8 +23,11 @@ import {
   RESET_PASSWORD_ROUTE,
   PRODUCT_DETAIL_ROUTE,
   PROFILE_ROUTE,
+  PROFILE_EDIT_ROUTE,
 } from "./constants/routes";
 import Profile from "./page/Profile";
+import EditProfile from "./page/EditProfile";
+import Dashboard from "./page/Dashboard";
 
 const App = () => {
   return (
@@ -47,15 +50,18 @@ const App = () => {
 
 
           <Route path={CART_ROUTE} element={<Cart />} />
-          {/* <Route path={} element={<Products />} /> */}
+        <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
         </Route>
 
         <Route path={REGISTER_ROUTE} element={<Register />} />
         <Route path={LOGIN_ROUTE} element={<Login />} />
         <Route path={RESET_PASSWORD_ROUTE} element={<ResetPassword />} />
         <Route path={FORGOT_PASSWORD_ROUTE} element={<ForgotPassword />} />
-        <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
-        <Route path={PROFILE_ROUTE} element={<Profile />} />
+        
+        <Route element={<CustomerLayout />}>
+          <Route path={PROFILE_ROUTE} element={<Profile />} />
+          <Route path={PROFILE_EDIT_ROUTE} element={<EditProfile />} />
+        </Route>
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </>

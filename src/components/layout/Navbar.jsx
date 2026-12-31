@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import { Menu, ShoppingCart, UserRound, X } from "lucide-react"
 import { getCartItemCount } from "../../utils/cart"
+import { getMerchantById } from "../../api/merchant"
+import { getCurrentUserId, normalizeUser } from "../../utils/user"
 import {
     CART_ROUTE,
     PROFILE_ROUTE,
@@ -20,6 +22,7 @@ const navLinkClass = ({ isActive }) =>
 export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
+    const [profileName, setProfileName] = useState("")
 
     const profileRef = useRef(null)
     const profileButtonRef = useRef(null)
@@ -27,6 +30,34 @@ export default function Navbar() {
     const isSignedIn = Boolean(localStorage.getItem("token"))
 
     const [cartCount, setCartCount] = useState(() => getCartItemCount())
+
+    useEffect(() => {
+        let active = true
+        const refreshProfileName = async () => {
+            if (!localStorage.getItem("token")) {
+                setProfileName("")
+                return
+            }
+
+            const id = getCurrentUserId()
+            if (!id) return
+            try {
+                const user = normalizeUser(await getMerchantById(id))
+                if (active) setProfileName(user.name)
+            } catch {
+                if (active) setProfileName("")
+            }
+        }
+
+        refreshProfileName()
+        window.addEventListener("shopsage:profile-updated", refreshProfileName)
+        window.addEventListener("storage", refreshProfileName)
+        return () => {
+            active = false
+            window.removeEventListener("shopsage:profile-updated", refreshProfileName)
+            window.removeEventListener("storage", refreshProfileName)
+        }
+    }, [])
 
     useEffect(() => {
         const refreshCartCount = () => setCartCount(getCartItemCount())
@@ -74,6 +105,7 @@ export default function Navbar() {
 
     function signOut() {
         localStorage.removeItem("token")
+        setProfileName("")
         setProfileOpen(false)
         navigate(LOGIN_ROUTE)
     }
@@ -171,7 +203,10 @@ export default function Navbar() {
                             onClick={() => setProfileOpen((open) => !open)}
                             className="rounded-full p-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
-                            <UserRound size={21} aria-hidden="true" />
+                           <div className=" flex ">
+                             <UserRound size={21} aria-hidden="true" />
+                            {isSignedIn && profileName && <span className="ml-2 hidden max-w-32 truncate align-middle text-sm font-medium sm:inline">{profileName}</span>}
+                           </div>
                         </button>
 
                         {profileOpen && (

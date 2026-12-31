@@ -9,3 +9,4 @@ export const CART_ROUTE = "/cart"
 export const PRODUCT_DETAIL_ROUTE = `/products/:id`
 export const PRODUCT_CATEGORY_ROUTE = `/products/category/:category`
 export const PROFILE_ROUTE = "/profile"
+export const PROFILE_EDIT_ROUTE = "/profile/edit"
