@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { useEffect, useMemo, useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { ArrowLeft, CreditCard, MapPin, ShoppingBag } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "react-toastify"
-import { createOrder } from "../api/order"
+import { createOrder, payOrderViaCash } from "../api/order"
+import { getMerchantById } from "../api/merchant"
 import { getCart, replaceCart } from "../utils/cart"
+import { getCurrentUserId, normalizeUser } from "../utils/user"
 import { LOGIN_ROUTE, PRODUCTS_ROUTE, CART_ROUTE } from "../constants/routes"
 
 const inputClass = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
@@ -36,6 +38,38 @@ export default function Checkout() {
   const [orderResult, setOrderResult] = useState(null)
   const [submitError, setSubmitError] = useState("")
  
+  const navigate = useNavigate()
+
+  const { register, handleSubmit, setError, reset, formState: { errors, isSubmitting } } = useForm({
+    defaultValues: { name: "", email: "", phone: "", province: "", city: "", address: "", paymentMethod: "cod" },
+  })
+
+  useEffect(() => {
+    if (!localStorage.getItem("token")) {
+      navigate(LOGIN_ROUTE, { replace: true })
+      return
+    }
+
+    const id = getCurrentUserId()
+    if (!id) return
+
+    getMerchantById(id)
+      .then((response) => {
+        const user = normalizeUser(response)
+        reset({
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          province: user.address.province,
+          city: user.address.city,
+          address: user.address.line,
+          paymentMethod: "cod",
+        })
+      })
+      .catch((error) => {
+        toast.error(error.response?.data?.message || "Could not load your profile details.")
+      })
+  }, [navigate, reset])
 
   const items = useMemo(() => {
     const cart = getCart()
@@ -46,21 +80,13 @@ export default function Checkout() {
 
   const subtotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0)
   const deliveryCharge = items.length > 0 && subtotal > 10000 ? subtotal * 0.1 : 0
-  const total = subtotal + deliveryCharge
-
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
-    defaultValues: { name: "", email: "", phone: "", address: "", paymentMethod: "cod" },
-  })
+  const total = Number(subtotal.toFixed(2)) + Number(deliveryCharge.toFixed(2))
 
   async function onSubmit(values) {
     setSubmitError("")
     setOrderResult(null)
 
-    if (!localStorage.getItem("token")) {
-      setSubmitError("Please sign in before placing your order.")
-      return
-    }
-
+  
     const orderItems = items.map((item) => ({
       product: item._id,
       quantity: Number(item.quantity),
@@ -72,15 +98,28 @@ export default function Checkout() {
     }
 
     try {
-      const response = await createOrder({ orderItems, totalPrice: Number(total.toFixed(2)) })
+      const response = await createOrder({
+        orderItems,
+        shippingAddress: {
+          city: values.city,
+          province: values.province,
+          country: "Nepal",
+        },
+        totalPrice: Number(total.toFixed(2)),
+      })
       const order = response?.order ?? response?.data?.order ?? response?.data ?? response
-      const serverTotal = Number(order?.totalPrice ?? order?.totalAmount ?? order?.amount)
+      const orderId = order?._id ?? order?.id ?? order?.orderId
       const paymentUrl = order?.payment_url ?? order?.paymentUrl ?? order?.payment?.payment_url ?? order?.payment?.paymentUrl
 
+      if (values.paymentMethod === "cod") {
+        if (!orderId) throw new Error("Order was created, but the API did not return an order ID for cash payment.")
+        await payOrderViaCash(orderId)
+      }
+
       const result = {
-        id: order?._id ?? order?.id ?? order?.orderId ?? null,
+        id: orderId ?? null,
         status: order?.status ?? order?.orderStatus ?? "created",
-        total: Number.isFinite(serverTotal) ? serverTotal : null,
+        total: Number(total.toFixed(2)),
         paymentMethod: values.paymentMethod,
         paymentUrl,
       }
@@ -232,7 +271,7 @@ export default function Checkout() {
 
               <p className="mt-1">Status: {orderResult.status}</p>
 
-              {orderResult.total !== null && <p className="mt-1">Server total: {formatPrice(orderResult.total)}</p>}
+              <p className="mt-1">Total: {formatPrice(orderResult.total)}</p>
 
               {orderResult.paymentMethod === "khalti" && !orderResult.paymentUrl && (
                 <p className="mt-2 text-amber-800">
@@ -313,7 +352,7 @@ export default function Checkout() {
                 </select>
               </Field>
 
-              <Field label="City" name="city" error={errors.city?.message}>
+              <Field label="Delivery Address" name="city" error={errors.city?.message}>
                 <input
                   id="city"
                   autoComplete="address-level2"
@@ -327,22 +366,6 @@ export default function Checkout() {
                 />
               </Field>
 
-              <Field label="Delivery address" name="address" error={errors.address?.message}>
-                <textarea
-                  id="address"
-                  rows={1}
-                  autoComplete="street-address"
-                  aria-invalid={Boolean(errors.address)}
-                  aria-describedby={errors.address ? "address-error" : undefined}
-                  placeholder="Street, house, landmark"
-                  className={`${inputClass} block resize-none`}
-                  {...register("address", {
-                    ...required("Delivery address"),
-                    minLength: { value: 10, message: "Address must be at least 10 characters" },
-                    maxLength: { value: 250, message: "Address must be 250 characters or fewer" },
-                  })}
-                />
-              </Field>
             </div>
           </div>
 

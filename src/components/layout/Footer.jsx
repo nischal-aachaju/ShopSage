@@ -7,6 +7,8 @@ import {
 } from "../../constants/routes"
 
 export default function Footer() {
+    const isSignedIn = Boolean(localStorage.getItem("token"))
+
     return (
         <footer className="border-t border-gray-200 bg-white">
             <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 py-6 sm:flex-row sm:px-6 lg:px-8">
@@ -39,12 +41,14 @@ export default function Footer() {
                         Products
                     </Link>
 
-                    <Link
-                        to={LOGIN_ROUTE}
-                        className="transition hover:text-black"
-                    >
-                        Sign in
-                    </Link>
+                    {!isSignedIn && (
+                        <Link
+                            to={LOGIN_ROUTE}
+                            className="transition hover:text-black"
+                        >
+                            Sign in
+                        </Link>
+                    )}
                 </nav>
 
                 {/* Copyright */}

@@ -65,7 +65,7 @@ export default function Profile() {
           {details.map(([label, key]) => (
             <div key={key}>
               <dt className="text-sm text-gray-500">{label}</dt>
-              <dd className="mt-1 break-words font-medium text-gray-900">{user[key] || "Not provided"}</dd>
+              <dd className="mt-1 wrap-break-word font-medium text-gray-900">{user[key] || "Not provided"}</dd>
             </div>
           ))}
           <div className="sm:col-span-2">

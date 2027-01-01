@@ -5,7 +5,6 @@ import CustomerLayout from "./components/layout/CustomerLayout";
 
 import Home from "./page/Home";
 import Cart from "./page/Cart";
-import Checkout from "./page/Checkout";
 const Products = lazy(() => import("./page/Products"));
 import Login from "./page/Login";
 import Register from "./page/Register";
@@ -14,11 +13,12 @@ import ResetPassword from "./page/ResetPassword";
 import ProductDetails from "./page/ProductDetails";
 import {
   CART_ROUTE,
-  CHECKOUT_ROUTE,
+ 
   DASHBOARD_ROUTE,
   FORGOT_PASSWORD_ROUTE,
   HOME_ROUTE,
   LOGIN_ROUTE,
+  CHECKOUT_ROUTE,
   PRODUCTS_ROUTE,
   PRODUCT_CATEGORY_ROUTE,
   REGISTER_ROUTE,
@@ -26,17 +26,20 @@ import {
   PRODUCT_DETAIL_ROUTE,
   PROFILE_ROUTE,
   PROFILE_EDIT_ROUTE,
+  ORDERS_ROUTE,
 } from "./constants/routes";
 import Profile from "./page/Profile";
 import EditProfile from "./page/EditProfile";
+import Orders from "./page/Orders";
 import Dashboard from "./page/Dashboard";
+import Checkout from "./page/Checkout";
 
 const App = () => {
   return (
     <>
       <Routes>
         <Route element={<CustomerLayout />}>
-          <Route path={HOME_ROUTE} element={<Home />} />
+ <Route path={HOME_ROUTE} element={<Home />} />
           <Route
             path={PRODUCTS_ROUTE}
             element={
@@ -52,19 +55,19 @@ const App = () => {
 
 
           <Route path={CART_ROUTE} element={<Cart />} />
-          <Route path={CHECKOUT_ROUTE} element={<Checkout />} />
-        <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
+          <Route path={CHECKOUT_ROUTE} element={<Checkout />} />  
+          <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
+          <Route path={PROFILE_ROUTE} element={<Profile />} />
+          <Route path={PROFILE_EDIT_ROUTE} element={<EditProfile />} />
+          <Route path={ORDERS_ROUTE} element={<Orders />} />
         </Route>
 
         <Route path={REGISTER_ROUTE} element={<Register />} />
         <Route path={LOGIN_ROUTE} element={<Login />} />
         <Route path={RESET_PASSWORD_ROUTE} element={<ResetPassword />} />
         <Route path={FORGOT_PASSWORD_ROUTE} element={<ForgotPassword />} />
-        
-        <Route element={<CustomerLayout />}>
-          <Route path={PROFILE_ROUTE} element={<Profile />} />
-          <Route path={PROFILE_EDIT_ROUTE} element={<EditProfile />} />
-        </Route>
+
+   
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </>
