@@ -209,14 +209,14 @@ export default function Navbar() {
                             aria-expanded={profileOpen}
                             aria-haspopup="menu"
                             onClick={() => setProfileOpen((open) => !open)}
-                            className="rounded-full p-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            className="hidden rounded-full p-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 md:block"
                         >
                             <div className=" flex ">
                                 {(isSignedIn &&  profileImageUrl) ? (
                                     <img
                                         src={profileImageUrl}
                                         alt={profileName}
-                                        className="h-6 w-6 rounded-full object-cover"
+                                        className="aspect-square h-6 w-6 rounded-full object-cover"
                                         onError={() => setProfileImageUrl("")}
                                     />
                                 ) : (
@@ -225,6 +225,23 @@ export default function Navbar() {
                                 {isSignedIn && profileName && <span className="ml-2 hidden max-w-32 truncate align-middle text-sm font-medium sm:inline">{profileName}</span>}
                             </div>
                         </button>
+
+                        <Link
+                            to={isSignedIn ? PROFILE_ROUTE : LOGIN_ROUTE}
+                            aria-label={isSignedIn ? "Open your profile" : "Sign in"}
+                            className="flex size-10 items-center justify-center rounded-full hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"
+                        >
+                            {isSignedIn && profileImageUrl ? (
+                                <img
+                                    src={profileImageUrl}
+                                    alt=""
+                                    className="aspect-square size-7 rounded-full object-cover"
+                                    onError={() => setProfileImageUrl("")}
+                                />
+                            ) : (
+                                <UserRound size={21} aria-hidden="true" />
+                            )}
+                        </Link>
 
                         {profileOpen && (
                             <div

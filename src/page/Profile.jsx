@@ -63,7 +63,7 @@ export default function Profile() {
               <img
                 src={user.profileImageUrl}
                 alt={`${user.name || "Profile"} profile`}
-                className="size-full object-cover"
+                className="aspect-square size-full rounded-full object-cover"
                 onError={() => setImageFailed(true)}
               />
             ) : (
