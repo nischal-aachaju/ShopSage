@@ -15,6 +15,7 @@ export default function Profile() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     const id = getCurrentUserId();
@@ -57,8 +58,17 @@ export default function Profile() {
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-7 flex items-center gap-4 border-b border-gray-100 pb-6">
-          <div className="flex size-14 items-center justify-center rounded-full bg-gray-100 text-gray-700">
-            <UserRound size={26} aria-hidden="true" />
+          <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-gray-700">
+            {user.profileImageUrl && !imageFailed ? (
+              <img
+                src={user.profileImageUrl}
+                alt={`${user.name || "Profile"} profile`}
+                className="size-full object-cover"
+                onError={() => setImageFailed(true)}
+              />
+            ) : (
+              <UserRound size={26} aria-hidden="true" />
+            )}
           </div>
           <div>
             <h2 className="text-xl font-semibold text-gray-900">{user.name || "Your name"}</h2>
