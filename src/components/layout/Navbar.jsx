@@ -25,6 +25,7 @@ export default function Navbar() {
     const [profileOpen, setProfileOpen] = useState(false)
     const [profileName, setProfileName] = useState("")
     const [profileImageUrl, setProfileImageUrl] = useState("")
+    const profileFirstName = profileName.trim().split(/\s+/)[0] || ""
 
     const profileRef = useRef(null)
     const profileButtonRef = useRef(null)
@@ -209,21 +210,19 @@ export default function Navbar() {
                             aria-expanded={profileOpen}
                             aria-haspopup="menu"
                             onClick={() => setProfileOpen((open) => !open)}
-                            className="hidden rounded-full p-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 md:block"
+                            className="hidden flex-none items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 md:inline-flex"
                         >
-                            <div className=" flex ">
-                                {(isSignedIn &&  profileImageUrl) ? (
-                                    <img
-                                        src={profileImageUrl}
-                                        alt={profileName}
-                                        className="aspect-square h-6 w-6 rounded-full object-cover"
-                                        onError={() => setProfileImageUrl("")}
-                                    />
-                                ) : (
-                                    <UserRound size={21} aria-hidden="true" />
-                                )}
-                                {isSignedIn && profileName && <span className="ml-2 hidden max-w-32 truncate align-middle text-sm font-medium sm:inline">{profileName}</span>}
-                            </div>
+                            {(isSignedIn && profileImageUrl) ? (
+                                <img
+                                    src={profileImageUrl}
+                                    alt={profileName}
+                                    className="aspect-square h-6 w-6 flex-none rounded-full object-cover"
+                                    onError={() => setProfileImageUrl("")}
+                                />
+                            ) : (
+                                <UserRound size={21} aria-hidden="true" />
+                            )}
+                            {isSignedIn && profileFirstName && <span className="flex-none text-sm font-medium">{profileFirstName}</span>}
                         </button>
 
                         <Link
