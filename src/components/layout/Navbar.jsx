@@ -24,6 +24,7 @@ export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
     const [profileName, setProfileName] = useState("")
+    const [profileImageUrl, setProfileImageUrl] = useState("")
 
     const profileRef = useRef(null)
     const profileButtonRef = useRef(null)
@@ -37,6 +38,7 @@ export default function Navbar() {
         const refreshProfileName = async () => {
             if (!localStorage.getItem("token")) {
                 setProfileName("")
+                setProfileImageUrl("")
                 return
             }
 
@@ -45,8 +47,12 @@ export default function Navbar() {
             try {
                 const user = normalizeUser(await getMerchantById(id))
                 if (active) setProfileName(user.name)
+                if (active) setProfileImageUrl(user.profileImageUrl)
+                  
+                    
             } catch {
                 if (active) setProfileName("")
+                if (active) setProfileImageUrl("")
             }
         }
 
@@ -107,6 +113,7 @@ export default function Navbar() {
     function signOut() {
         localStorage.removeItem("token")
         setProfileName("")
+        setProfileImageUrl("")
         setProfileOpen(false)
         navigate(HOME_ROUTE, { replace: true })
     }
@@ -182,7 +189,7 @@ export default function Navbar() {
                     <NavLink to={PRODUCTS_ROUTE} className={navLinkClass}>Products</NavLink>
                 </nav>
                 <div className="flex min-w-0 items-center justify-end gap-1">
-                   <Searching mobileOpen={mobileOpen} />
+                    <Searching mobileOpen={mobileOpen} />
                     <Link
                         to={CART_ROUTE}
                         className="relative rounded-full p-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -204,10 +211,19 @@ export default function Navbar() {
                             onClick={() => setProfileOpen((open) => !open)}
                             className="rounded-full p-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
-                           <div className=" flex ">
-                             <UserRound size={21} aria-hidden="true" />
-                            {isSignedIn && profileName && <span className="ml-2 hidden max-w-32 truncate align-middle text-sm font-medium sm:inline">{profileName}</span>}
-                           </div>
+                            <div className=" flex ">
+                                {(isSignedIn &&  profileImageUrl) ? (
+                                    <img
+                                        src={profileImageUrl}
+                                        alt={profileName}
+                                        className="h-6 w-6 rounded-full object-cover"
+                                        onError={() => setProfileImageUrl("")}
+                                    />
+                                ) : (
+                                    <UserRound size={21} aria-hidden="true" />
+                                )}
+                                {isSignedIn && profileName && <span className="ml-2 hidden max-w-32 truncate align-middle text-sm font-medium sm:inline">{profileName}</span>}
+                            </div>
                         </button>
 
                         {profileOpen && (
@@ -292,7 +308,7 @@ export default function Navbar() {
             {mobileOpen && (
                 <div id="mobile-navigation" className="border-t border-gray-200 px-4 py-4 md:hidden">
                     <Searching mobile />
-                    
+
 
                     <nav aria-label="Mobile navigation" className="flex flex-col">
                         <NavLink to={HOME_ROUTE} onClick={() => setMobileOpen(false)} className={navLinkClass}>

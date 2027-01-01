@@ -19,6 +19,7 @@ export const normalizeUser = (response) => {
 
   return {
     name: user?.name ?? "",
+    profileImageUrl: user?.profileImageUrl ?? user?.profileImage ?? user?.avatarUrl ?? user?.avatar ?? "",
     email: user?.email ?? "",
     phone: user?.phone ?? "",
     address: {
