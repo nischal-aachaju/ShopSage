@@ -1,28 +1,38 @@
-import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { useEffect, useRef, useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react"
-import { getCart, removeFromCart, setCartQuantity } from "../utils/cart"
+import { getProductById } from "../api/product"
+import { getCart, removeFromCart, replaceCart, setCartQuantity } from "../utils/cart"
+import { CHECKOUT_ROUTE } from "../constants/routes"
 
 
 const formatPrice = (price) => `Rs. ${Number(price).toLocaleString("en-IN")}`
 
 export default function Cart() {
+  const navigate = useNavigate()
   const [items, setItems] = useState(() => getCart())
   const [selectedItems, setSelectedItems] = useState(
     () => getCart().map((item) => item._id)
   )
+  const [pendingIds, setPendingIds] = useState([])
+  const [checkingCart, setCheckingCart] = useState(false)
+  const pendingRef = useRef(new Set())
+  const checkoutRef = useRef(false)
+  const itemsRef = useRef(items)
 
   useEffect(() => {
     const refresh = () => {
       const updatedItems = getCart()
+      const previousIds = new Set(itemsRef.current.map((item) => item._id))
+      itemsRef.current = updatedItems
       setItems(updatedItems)
 
       // Keep existing selections and select newly added items
       setSelectedItems((previous) => {
         const updatedIds = updatedItems.map((item) => item._id)
         return updatedIds.filter(
-          (id) => previous.includes(id) || !items.some((item) => item._id === id)
+          (id) => previous.includes(id) || !previousIds.has(id)
         )
       })
     }
@@ -34,7 +44,7 @@ export default function Cart() {
       window.removeEventListener("shopsage:cart-change", refresh)
       window.removeEventListener("storage", refresh)
     }
-  }, [items])
+  }, [])
 
   function toggleSelection(id) {
     setSelectedItems((previous) =>
@@ -45,21 +55,72 @@ export default function Cart() {
   }
 
   function changeQuantity(item, quantity) {
+    if (pendingRef.current.has(item._id)) return
+    pendingRef.current.add(item._id)
+    setPendingIds((ids) => [...ids, item._id])
     try {
       setCartQuantity(item._id, quantity)
       setItems(getCart())
     } catch (error) {
       toast.error(error.message || "Could not update quantity.")
+    } finally {
+      pendingRef.current.delete(item._id)
+      setPendingIds((ids) => ids.filter((id) => id !== item._id))
     }
   }
 
   function removeItem(item) {
+    if (pendingRef.current.has(item._id)) return
+    pendingRef.current.add(item._id)
     removeFromCart(item._id)
     setItems(getCart())
     setSelectedItems((previous) =>
       previous.filter((id) => id !== item._id)
     )
     toast.success(`${item.name} removed from your cart.`)
+    pendingRef.current.delete(item._id)
+  }
+
+  async function proceedToCheckout() {
+    if (checkoutRef.current || selectedCartItems.length === 0) return
+    checkoutRef.current = true
+    setCheckingCart(true)
+    try {
+      const latest = await Promise.all(selectedCartItems.map(async (item) => {
+        try {
+          const response = await getProductById(item._id)
+          const product = response?.product ?? response?.data?.product ?? response?.data ?? response
+          if (!product?._id || product.isAvailable === false) return { item, product: null }
+          return { item, product }
+        } catch (error) {
+          if ([404, 410].includes(error.response?.status)) return { item, product: null }
+          throw error
+        }
+      }))
+      const unavailableIds = new Set(latest.filter(({ product }) => !product).map(({ item }) => item._id))
+      const refreshedCart = getCart().flatMap((stored) => {
+        const result = latest.find(({ item }) => item._id === stored._id)
+        if (!result) return [stored]
+        const { product } = result
+        const stock = Number(product?.stock)
+        if (!product || !Number.isInteger(stock) || stock < 1) return []
+        return [{ ...stored, ...product, quantity: Math.min(Number(stored.quantity) || 1, stock) }]
+      })
+      // Persist the current API data through the same cart event used by cart consumers.
+      replaceCart(refreshedCart)
+      setItems(getCart())
+      setSelectedItems((ids) => ids.filter((id) => refreshedCart.some((item) => item._id === id)))
+      if (unavailableIds.size || latest.some(({ item, product }) => product && Number(item.quantity) > Number(product.stock))) {
+        toast.info("Your cart was updated to match current availability. Review it and continue again.")
+        return
+      }
+      navigate(CHECKOUT_ROUTE, { state: { itemIds: selectedCartItems.map((item) => item._id) } })
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not verify current prices and stock. Please try again.")
+    } finally {
+      checkoutRef.current = false
+      setCheckingCart(false)
+    }
   }
 
   const selectedCartItems = items.filter((item) =>
@@ -190,7 +251,7 @@ export default function Cart() {
                       <div className="flex h-10 w-32 shrink-0 items-center justify-between rounded-full border border-gray-200 bg-gray-50 px-1">
                         <button
                           type="button"
-                          disabled={quantity <= 1}
+                          disabled={quantity <= 1 || pendingIds.includes(item._id) || checkingCart}
                           onClick={() => changeQuantity(item, quantity - 1)}
                           aria-label="Decrease quantity"
                           className="flex h-8 w-8 items-center justify-center rounded-full text-gray-600 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-30"
@@ -204,7 +265,7 @@ export default function Cart() {
 
                         <button
                           type="button"
-                          disabled={quantity >= maxQuantity}
+                          disabled={quantity >= maxQuantity || pendingIds.includes(item._id) || checkingCart}
                           onClick={() => changeQuantity(item, quantity + 1)}
                           aria-label="Increase quantity"
                           className="flex h-8 w-8 items-center justify-center rounded-full text-gray-600 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-30"
@@ -216,6 +277,7 @@ export default function Cart() {
                       <button
                         type="button"
                         onClick={() => removeItem(item)}
+                        disabled={pendingIds.includes(item._id) || checkingCart}
                         aria-label={`Remove ${item.name}`}
                         title="Remove item"
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-red-50 hover:text-red-600"
@@ -269,11 +331,12 @@ export default function Cart() {
 
             <button
               type="button"
-              disabled={selectedCartItems.length === 0}
-              onClick={() => toast.info("Checkout will be available soon.")}
+              disabled={selectedCartItems.length === 0 || checkingCart}
+              onClick={proceedToCheckout}
+              aria-busy={checkingCart}
               className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-black px-5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
             >
-              Proceed to Checkout
+              {checkingCart ? "Checking availability…" : "Proceed to Checkout"}
             </button>
 
             {selectedCartItems.length === 0 && (

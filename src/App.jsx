@@ -5,6 +5,7 @@ import CustomerLayout from "./components/layout/CustomerLayout";
 
 import Home from "./page/Home";
 import Cart from "./page/Cart";
+import Checkout from "./page/Checkout";
 const Products = lazy(() => import("./page/Products"));
 import Login from "./page/Login";
 import Register from "./page/Register";
@@ -13,6 +14,7 @@ import ResetPassword from "./page/ResetPassword";
 import ProductDetails from "./page/ProductDetails";
 import {
   CART_ROUTE,
+  CHECKOUT_ROUTE,
   DASHBOARD_ROUTE,
   FORGOT_PASSWORD_ROUTE,
   HOME_ROUTE,
@@ -50,6 +52,7 @@ const App = () => {
 
 
           <Route path={CART_ROUTE} element={<Cart />} />
+          <Route path={CHECKOUT_ROUTE} element={<Checkout />} />
         <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
         </Route>
 
