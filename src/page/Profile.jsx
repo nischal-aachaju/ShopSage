@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Pencil, UserRound } from "lucide-react";
+import { ArrowLeft, Pencil, UserRound } from "lucide-react";
 import { toast } from "react-toastify";
 import { getMerchantById } from "../api/merchant";
-import { LOGIN_ROUTE, PROFILE_EDIT_ROUTE } from "../constants/routes";
+import { HOME_ROUTE, LOGIN_ROUTE, PROFILE_EDIT_ROUTE } from "../constants/routes";
 import { getCurrentUserId, normalizeUser } from "../utils/user";
 
 const details = [
@@ -38,7 +38,11 @@ export default function Profile() {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
+      <Link to={HOME_ROUTE} className="mb-6 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-black">
+                <ArrowLeft size={16} aria-hidden="true" /> Continue shopping
+              </Link>
       <div className="mb-8 flex items-center justify-between gap-4">
+            
         <div>
           <p className="text-sm text-gray-500">Account</p>
           <h1 className="mt-1 text-3xl font-semibold text-gray-900">My profile</h1>

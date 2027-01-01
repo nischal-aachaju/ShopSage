@@ -23,6 +23,19 @@ const standardStatuses = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELI
 
 const titleCase = (value = "Unknown") => value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+const getOrderProduct = (item) => {
+  const nestedProduct = item.product || item.productId || item.product_id || item.productDetails;
+  const product = nestedProduct && typeof nestedProduct === "object" ? nestedProduct : item;
+  const price = [item.price, item.unitPrice, item.productPrice, product.price]
+    .find((value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)));
+
+  return {
+    ...product,
+    price: price === undefined ? 0 : Number(price),
+    quantity: item.quantity ?? item.qty ?? 1,
+  };
+};
+
 export default function Orders() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
@@ -112,8 +125,10 @@ export default function Orders() {
                     <h3 className="mb-3 text-sm font-semibold text-gray-900">Order details</h3>
                     {products.length ? (
                       <ul className="divide-y divide-gray-100">
-                        {products.map((product, index) => (
-                          <li key={product._id || `${product.name}-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                        {products.map((item, index) => {
+                          const product = getOrderProduct(item);
+                          return (
+                          <li key={item._id || product._id || `${product.name}-${index}`} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                             {product.imageUrls?.[0] ? (
                               <img src={product.imageUrls[0]} alt="" className="size-14 shrink-0 rounded-lg border border-gray-200 bg-gray-50 object-cover" />
                             ) : (
@@ -121,11 +136,12 @@ export default function Orders() {
                             )}
                             <div className="min-w-0 flex-1">
                               <p className="font-medium text-gray-900">{product.name || "Product"}</p>
-                              <p className="mt-1 text-sm text-gray-500">Qty {product.quantity ?? 1}{product.brand ? ` · ${product.brand.trim()}` : ""}</p>
+                              <p className="mt-1 text-sm text-gray-500">Qty {product.quantity}{product.brand ? ` · ${product.brand.trim()}` : ""}</p>
                             </div>
-                            <p className="shrink-0 text-sm font-medium text-gray-900">{currency.format(Number(product.price) || 0)}</p>
+                            <p className="shrink-0 text-sm font-medium text-gray-900">{currency.format(product.price)}</p>
                           </li>
-                        ))}
+                          );
+                        })}
                       </ul>
                     ) : <p className="text-sm text-gray-500">Product details unavailable.</p>}
                   </section>
