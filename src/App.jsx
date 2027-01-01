@@ -13,10 +13,12 @@ import ResetPassword from "./page/ResetPassword";
 import ProductDetails from "./page/ProductDetails";
 import {
   CART_ROUTE,
+ 
   DASHBOARD_ROUTE,
   FORGOT_PASSWORD_ROUTE,
   HOME_ROUTE,
   LOGIN_ROUTE,
+  CHECKOUT_ROUTE,
   PRODUCTS_ROUTE,
   PRODUCT_CATEGORY_ROUTE,
   REGISTER_ROUTE,
@@ -30,7 +32,7 @@ import Profile from "./page/Profile";
 import EditProfile from "./page/EditProfile";
 import Orders from "./page/Orders";
 import Dashboard from "./page/Dashboard";
-import Container from "./components/layout/Container";
+import Checkout from "./page/Checkout";
 
 const App = () => {
   return (
@@ -53,6 +55,7 @@ const App = () => {
 
 
           <Route path={CART_ROUTE} element={<Cart />} />
+          <Route path={CHECKOUT_ROUTE} element={<Checkout />} />  
           <Route path={DASHBOARD_ROUTE} element={<Dashboard />} />
           <Route path={PROFILE_ROUTE} element={<Profile />} />
           <Route path={PROFILE_EDIT_ROUTE} element={<EditProfile />} />

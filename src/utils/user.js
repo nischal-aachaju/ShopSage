@@ -15,13 +15,16 @@ export const getCurrentUserId = () => {
 
 export const normalizeUser = (response) => {
   const user = response?.user ?? response?.data?.user ?? response?.data ?? response;
+  const address = typeof user?.address === "object" && user?.address !== null ? user.address : {};
+
   return {
     name: user?.name ?? "",
     email: user?.email ?? "",
     phone: user?.phone ?? "",
     address: {
-      city: user?.address?.city ?? "",
-      province: user?.address?.province ?? "",
+      city: address.city ?? "",
+      province: address.province ?? "",
+      line: address.address ?? address.line1 ?? address.street ?? (typeof user?.address === "string" ? user.address : ""),
     },
   };
 };

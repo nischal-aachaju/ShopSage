@@ -15,6 +15,11 @@ function saveCart(cart) {
   window.dispatchEvent(new Event(CART_CHANGE_EVENT))
 }
 
+export function replaceCart(cart) {
+  saveCart(Array.isArray(cart) ? cart : [])
+  return getCart()
+}
+
 export function getCartItemCount() {
   return getCart().length
 }

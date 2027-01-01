@@ -1,4 +1,14 @@
-import api from "./api";
+import api from "./api"
+
+export const createOrder = async (order) => {
+  const response = await api.post("/api/orders", order)
+  return response.data
+}
+
+export const payOrderViaCash = async (orderId) => {
+  const response = await api.put(`/api/orders/${orderId}/payment/cash`)
+  return response.data
+}
 
 
 export const getMyOrders = async () => {
